@@ -45,7 +45,8 @@ public static class Tokenizer
         {
             if (input[index] == '"')
             {
-                throw new TokenizationException($"Неожиданная кавычка в позиции {index}.");
+                throw new TokenizationException(
+                    $"Неожиданная кавычка в позиции {index}.");
             }
 
             index++;
@@ -85,14 +86,16 @@ public static class Tokenizer
 
         if (index == input.Length)
         {
-            throw new TokenizationException($"Незакрытая кавычка в позиции {start}.");
+            throw new TokenizationException(
+                $"Незакрытая кавычка в позиции {start}.");
         }
 
         index++;
 
         if (index < input.Length && !char.IsWhiteSpace(input[index]))
         {
-            throw new TokenizationException($"Ожидается разделитель после кавычек в позиции {index}.");
+            throw new TokenizationException(
+                $"Ожидается разделитель после кавычек в позиции {index}.");
         }
 
         return new Token(value.ToString(), true, start);
