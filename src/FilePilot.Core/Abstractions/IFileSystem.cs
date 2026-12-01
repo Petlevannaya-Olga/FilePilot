@@ -4,9 +4,9 @@ using FilePilot.Core.Paths;
 namespace FilePilot.Core.Abstractions;
 
 /// <summary>
-/// Контракт файловой системы
+/// Контракт выполнения файловых операций без управления временем жизни.
 /// </summary>
-public interface IFileSystem : IDisposable
+public interface IFileSystem
 {
     /// <summary>
     /// Проверяет, что указанный каталог существует и допустим для перехода.

@@ -5,7 +5,7 @@ namespace FilePilot.Infrastructure.FileSystems.Local;
 
 public sealed class LocalFileSystemFactory : IFileSystemFactory
 {
-    public IFileSystem Create(string address)
+    public IFileSystemResource Create(string address)
     {
         ArgumentNullException.ThrowIfNull(address);
         ValidateAddress(address);

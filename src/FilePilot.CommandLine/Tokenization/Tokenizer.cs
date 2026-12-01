@@ -67,7 +67,7 @@ public static class Tokenizer
             {
                 var escape = input[index + 1];
 
-                if (escape is '"' or '\\' or 'u')
+                if (escape is '"' or '\\' or 'u' or 'n' or 'r' or 't')
                 {
                     value ??= new StringBuilder();
                     value.Append(input.AsSpan(segmentStart, index - segmentStart));
@@ -78,7 +78,13 @@ public static class Tokenizer
                     }
                     else
                     {
-                        value.Append(escape);
+                        value.Append(escape switch
+                        {
+                            'n' => '\n',
+                            'r' => '\r',
+                            't' => '\t',
+                            _ => escape
+                        });
                         index += 2;
                     }
 

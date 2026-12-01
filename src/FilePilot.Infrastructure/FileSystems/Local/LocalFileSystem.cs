@@ -4,7 +4,7 @@ using FilePilot.Core.Paths;
 
 namespace FilePilot.Infrastructure.FileSystems.Local;
 
-public sealed class LocalFileSystem : IFileSystem
+public sealed class LocalFileSystem : IFileSystemResource
 {
     private readonly LocalPathGuard _guard;
     private bool _disposed;

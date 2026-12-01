@@ -8,17 +8,14 @@ namespace FilePilot.Core.Connections;
 /// </summary>
 public sealed class FileSystemSession : IDisposable
 {
-    private FileSystemConnection? _connection;
+    private (FileSystemConnection Connection, IFileSystemResource Resource)? _active;
     private bool _disposed;
 
-    public bool IsConnected => _connection is not null;
+    public bool IsConnected => _active is not null;
 
     public FileSystemConnection GetRequiredConnection()
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
-
-        return _connection ?? throw new NotConnectedException(
-            "Файловая система не подключена.");
+        return GetRequiredActive().Connection;
     }
 
     public void Connect(
@@ -38,16 +35,16 @@ public sealed class FileSystemSession : IDisposable
         }
 
         // Ошибка создания не меняет прежнее подключение.
-        IFileSystem fileSystem = factory.Create(address)
+        IFileSystemResource fileSystem = factory.Create(address)
             ?? throw new InvalidOperationException("Фабрика вернула null.");
 
         var next = new FileSystemConnection(fileSystem, address, mode);
-        FileSystemConnection? old = _connection;
-        _connection = next;
+        var old = _active;
+        _active = (next, fileSystem);
 
         try
         {
-            old?.FileSystem.Dispose();
+            old?.Resource.Dispose();
         }
         catch (FileSystemException ex)
         {
@@ -58,12 +55,12 @@ public sealed class FileSystemSession : IDisposable
 
     public void Disconnect()
     {
-        FileSystemConnection old = GetRequiredConnection();
-        _connection = null;
+        var old = GetRequiredActive();
+        _active = null;
 
         try
         {
-            old.FileSystem.Dispose();
+            old.Resource.Dispose();
         }
         catch (FileSystemException ex)
         {
@@ -80,8 +77,17 @@ public sealed class FileSystemSession : IDisposable
         }
 
         _disposed = true;
-        FileSystemConnection? old = _connection;
-        _connection = null;
-        old?.FileSystem.Dispose();
+        var old = _active;
+        _active = null;
+        old?.Resource.Dispose();
+    }
+
+    private (FileSystemConnection Connection, IFileSystemResource Resource)
+        GetRequiredActive()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+
+        return _active ?? throw new NotConnectedException(
+            "Файловая система не подключена.");
     }
 }
