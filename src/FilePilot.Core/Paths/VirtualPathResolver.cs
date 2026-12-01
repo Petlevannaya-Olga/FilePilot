@@ -4,7 +4,7 @@ namespace FilePilot.Core.Paths;
 
 public static class VirtualPathResolver
 {
-    public static AbsoluteVirtualPath Resolve(
+    public static PathResolution Resolve(
         VirtualPath path,
         AbsoluteVirtualPath currentDirectory)
     {
@@ -12,6 +12,7 @@ public static class VirtualPathResolver
         ArgumentNullException.ThrowIfNull(currentDirectory);
 
         var segments = new List<string>();
+        List<AbsoluteVirtualPath>? requiredDirectories = null;
 
         if (!path.IsAbsolute && !currentDirectory.IsRoot)
         {
@@ -20,12 +21,13 @@ public static class VirtualPathResolver
 
         foreach (var segment in path.Value.Split('/', StringSplitOptions.RemoveEmptyEntries))
         {
-            if (string.Equals(segment, ".", StringComparison.Ordinal))
+            if (string.Equals(segment, ".", StringComparison.OrdinalIgnoreCase))
             {
+                AddRequirement(BuildPath(segments));
                 continue;
             }
 
-            if (string.Equals(segment, "..", StringComparison.Ordinal))
+            if (string.Equals(segment, "..", StringComparison.OrdinalIgnoreCase))
             {
                 if (segments.Count == 0)
                 {
@@ -33,6 +35,7 @@ public static class VirtualPathResolver
                         $"Путь '{path.Value}' выходит за корень подключения.");
                 }
 
+                AddRequirement(BuildPath(segments));
                 segments.RemoveAt(segments.Count - 1);
                 continue;
             }
@@ -40,13 +43,34 @@ public static class VirtualPathResolver
             segments.Add(segment);
         }
 
-        if (segments.Count == 0)
+        var target = BuildPath(segments);
+
+        if (path.Value.EndsWith('/'))
         {
-            return AbsoluteVirtualPath.Root;
+            AddRequirement(target);
         }
 
-        var value = "/" + string.Join('/', segments);
+        return new PathResolution(
+            target,
+            requiredDirectories is null
+                ? Array.Empty<AbsoluteVirtualPath>()
+                : requiredDirectories);
 
-        return AbsoluteVirtualPath.Parse(value);
+        void AddRequirement(AbsoluteVirtualPath directory)
+        {
+            requiredDirectories ??= [];
+
+            if (requiredDirectories.Count == 0 || requiredDirectories[^1] != directory)
+            {
+                requiredDirectories.Add(directory);
+            }
+        }
+    }
+
+    private static AbsoluteVirtualPath BuildPath(List<string> segments)
+    {
+        return segments.Count == 0
+            ? AbsoluteVirtualPath.Root
+            : AbsoluteVirtualPath.Parse("/" + string.Join('/', segments));
     }
 }
