@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using FilePilot.Core.Exceptions;
 
 namespace FilePilot.Core.Paths;
@@ -28,10 +29,33 @@ public sealed record AbsoluteVirtualPath
             throw new InvalidVirtualPathException($"Ожидается абсолютный виртуальный путь: '{value}'.");
         }
 
-        if (value.Length == 1)
+        if (!HasNormalizedSegments(value))
         {
-            return Root;
+            throw new InvalidVirtualPathException($"Ожидается нормализованный абсолютный путь: '{value}'.");
         }
+
+        return value.Length == 1 ? Root : new AbsoluteVirtualPath(value);
+    }
+
+    // Виртуальный путь уже проверен на пустоту и NUL при создании VirtualPath.
+    internal static bool TryFromNormalized(
+        VirtualPath path,
+        [NotNullWhen(true)] out AbsoluteVirtualPath? result)
+    {
+        if (!path.IsAbsolute || !HasNormalizedSegments(path.Value))
+        {
+            result = null;
+            return false;
+        }
+
+        result = path.Value.Length == 1 ? Root : new AbsoluteVirtualPath(path.Value);
+        return true;
+    }
+
+    private static bool HasNormalizedSegments(string value)
+    {
+        if (value.Length == 1)
+            return true;
 
         var remaining = value.AsSpan(1);
 
@@ -46,7 +70,7 @@ public sealed record AbsoluteVirtualPath
                 segment.SequenceEqual(".".AsSpan()) ||
                 segment.SequenceEqual("..".AsSpan()))
             {
-                throw new InvalidVirtualPathException($"Ожидается нормализованный абсолютный путь: '{value}'.");
+                return false;
             }
 
             if (separatorIndex < 0)
@@ -57,7 +81,7 @@ public sealed record AbsoluteVirtualPath
             remaining = remaining[(separatorIndex + 1)..];
         }
 
-        return new AbsoluteVirtualPath(value);
+        return true;
     }
 
     public AbsoluteVirtualPath GetParent()

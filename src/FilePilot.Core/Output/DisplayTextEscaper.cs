@@ -71,8 +71,7 @@ public static class DisplayTextEscaper
                     break;
                 default:
                     result.Append(@"\u");
-                    result.Append(((int)character).ToString(
-                        "X4", CultureInfo.InvariantCulture));
+                    result.Append(CultureInfo.InvariantCulture, $"{(int)character:X4}");
                     break;
             }
         }

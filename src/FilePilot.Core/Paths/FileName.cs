@@ -16,7 +16,7 @@ public sealed record FileName
         if (string.IsNullOrEmpty(value) ||
             value is "." or ".." ||
             value.Contains('/', StringComparison.Ordinal) ||
-            value.Contains('\0', StringComparison.Ordinal)) // служебный символ конца строки (отдельный невидимый символ с кодом 0), запрещен в именах файлов
+            value.Contains('\0', StringComparison.Ordinal)) // NUL запрещён в именах файлов.
         {
             throw new InvalidFileNameException($"Недопустимое имя файла: '{value}'.");
         }

@@ -57,10 +57,9 @@ public static class Tokenizer
 
     private static Token ReadQuotedToken(string input, ref int index)
     {
-        var start = index;
-        index++;
-
-        var value = new StringBuilder();
+        var start = index++;
+        var segmentStart = index;
+        StringBuilder? value = null;
 
         while (index < input.Length && input[index] != '"')
         {
@@ -68,20 +67,28 @@ public static class Tokenizer
             {
                 var escape = input[index + 1];
 
-                switch (escape)
+                if (escape is '"' or '\\' or 'u')
                 {
-                    case '"' or '\\':
+                    value ??= new StringBuilder();
+                    value.Append(input.AsSpan(segmentStart, index - segmentStart));
+
+                    if (escape == 'u')
+                    {
+                        AppendUnicodeEscape(input, ref index, value);
+                    }
+                    else
+                    {
                         value.Append(escape);
                         index += 2;
-                        continue;
-                    case 'u':
-                        AppendUnicodeEscape(input, ref index, value);
-                        continue;
+                    }
+
+                    segmentStart = index;
+                    continue;
                 }
             }
 
-            // Неизвестные escape-последовательности сохраняются буквально.
-            value.Append(input[index++]);
+            // Неизвестные escape-последовательности остаются без изменений.
+            index++;
         }
 
         if (index == input.Length)
@@ -90,7 +97,7 @@ public static class Tokenizer
                 $"Незакрытая кавычка в позиции {start}.");
         }
 
-        index++;
+        var end = index++;
 
         if (index < input.Length && !char.IsWhiteSpace(input[index]))
         {
@@ -98,6 +105,13 @@ public static class Tokenizer
                 $"Ожидается разделитель после кавычек в позиции {index}.");
         }
 
+        // Для обычных кавычек достаточно одной результирующей строки.
+        if (value is null)
+        {
+            return new Token(input[(start + 1)..end], true, start);
+        }
+
+        value.Append(input.AsSpan(segmentStart, end - segmentStart));
         return new Token(value.ToString(), true, start);
     }
 

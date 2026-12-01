@@ -12,8 +12,7 @@ public sealed class LocalFileSystemFactory : IFileSystemFactory
 
         try
         {
-            var root = Path.TrimEndingDirectorySeparator(
-                Path.GetFullPath(address));
+            var root = NormalizeAddress(address);
 
             var guard = new LocalPathGuard(root);
             guard.ValidateConnectionRoot();
@@ -32,6 +31,18 @@ public sealed class LocalFileSystemFactory : IFileSystemFactory
         {
             throw new DirectoryEntryNotFoundException($"Каталог '{address}' не найден.", ex);
         }
+        catch (IOException ex)
+        {
+            throw new FileSystemOperationException($"Не удалось подключиться к '{address}'.", ex);
+        }
+    }
+
+    private static string NormalizeAddress(string address)
+    {
+        try
+        {
+            return Path.TrimEndingDirectorySeparator(Path.GetFullPath(address));
+        }
         catch (ArgumentException ex)
         {
             throw new InvalidConnectionAddressException($"Некорректный адрес '{address}'.", ex);
@@ -39,10 +50,6 @@ public sealed class LocalFileSystemFactory : IFileSystemFactory
         catch (NotSupportedException ex)
         {
             throw new InvalidConnectionAddressException($"Адрес '{address}' не поддерживается.", ex);
-        }
-        catch (IOException ex)
-        {
-            throw new FileSystemOperationException($"Не удалось подключиться к '{address}'.", ex);
         }
     }
 

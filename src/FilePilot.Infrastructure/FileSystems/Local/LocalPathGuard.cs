@@ -78,19 +78,27 @@ internal sealed class LocalPathGuard
         }
     }
 
-    private static FileAttributes? TryAttributes(string path)
+    private static FileAttributes ReadDirectoryAttributes(string path)
     {
         try
         {
             return File.GetAttributes(path);
         }
-        catch (FileNotFoundException)
+        catch (FileNotFoundException ex)
         {
-            return null;
+            throw new DirectoryEntryNotFoundException($"Каталог '{path}' не найден.", ex);
         }
-        catch (DirectoryNotFoundException)
+        catch (DirectoryNotFoundException ex)
         {
-            return null;
+            throw new DirectoryEntryNotFoundException($"Каталог '{path}' не найден.", ex);
+        }
+        catch (ArgumentException ex)
+        {
+            throw new InvalidFileSystemPathException($"Недопустимый физический путь '{path}'.", ex);
+        }
+        catch (NotSupportedException ex)
+        {
+            throw new InvalidFileSystemPathException($"Физический путь '{path}' не поддерживается.", ex);
         }
     }
 
@@ -104,16 +112,11 @@ internal sealed class LocalPathGuard
 
     private static void CheckDirectory(string path)
     {
-        var attributes = TryAttributes(path);
+        var attributes = ReadDirectoryAttributes(path);
 
-        if (attributes is null)
-        {
-            throw new DirectoryEntryNotFoundException($"Каталог '{path}' не найден.");
-        }
+        RejectLink(path, attributes);
 
-        RejectLink(path, attributes.Value);
-
-        if ((attributes.Value & FileAttributes.Directory) == 0)
+        if ((attributes & FileAttributes.Directory) == 0)
         {
             throw new InvalidEntryTypeException($"'{path}' не является каталогом.");
         }

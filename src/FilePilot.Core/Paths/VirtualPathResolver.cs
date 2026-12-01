@@ -11,8 +11,20 @@ public static class VirtualPathResolver
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(currentDirectory);
 
+        // Для нормализованных абсолютных путей не нужны Split, Join и повторная проверка.
+        if (AbsoluteVirtualPath.TryFromNormalized(path, out var normalized))
+        {
+            return new PathResolution(normalized, normalized.IsRoot
+                ? new[] { normalized }
+                : Array.Empty<AbsoluteVirtualPath>());
+        }
+
         var segments = new List<string>();
         List<AbsoluteVirtualPath>? requiredDirectories = null;
+
+        AbsoluteVirtualPath? resolved = path.IsAbsolute
+            ? AbsoluteVirtualPath.Root
+            : currentDirectory;
 
         if (!path.IsAbsolute && !currentDirectory.IsRoot)
         {
@@ -21,13 +33,13 @@ public static class VirtualPathResolver
 
         foreach (var segment in path.Value.Split('/', StringSplitOptions.RemoveEmptyEntries))
         {
-            if (string.Equals(segment, ".", StringComparison.OrdinalIgnoreCase))
+            if (segment == ".")
             {
-                AddRequirement(BuildPath(segments));
+                AddRequirement(GetCurrentPath());
                 continue;
             }
 
-            if (string.Equals(segment, "..", StringComparison.OrdinalIgnoreCase))
+            if (segment == "..")
             {
                 if (segments.Count == 0)
                 {
@@ -35,15 +47,17 @@ public static class VirtualPathResolver
                         $"Путь '{path.Value}' выходит за корень подключения.");
                 }
 
-                AddRequirement(BuildPath(segments));
+                AddRequirement(GetCurrentPath());
                 segments.RemoveAt(segments.Count - 1);
+                resolved = null;
                 continue;
             }
 
             segments.Add(segment);
+            resolved = null;
         }
 
-        var target = BuildPath(segments);
+        var target = GetCurrentPath();
 
         if (path.Value.EndsWith('/'))
         {
@@ -55,6 +69,8 @@ public static class VirtualPathResolver
             requiredDirectories is null
                 ? Array.Empty<AbsoluteVirtualPath>()
                 : requiredDirectories);
+
+        AbsoluteVirtualPath GetCurrentPath() => resolved ??= BuildPath(segments);
 
         void AddRequirement(AbsoluteVirtualPath directory)
         {
