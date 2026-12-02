@@ -1,5 +1,4 @@
 using FilePilot.Core.Connections;
-using FilePilot.Core.Exceptions;
 
 namespace FilePilot.Core.Commands.Connection;
 
@@ -17,11 +16,6 @@ public sealed class ConnectCommand : ICommand
         FileSystemFactoryRegistry factories)
     {
         ArgumentNullException.ThrowIfNull(factories);
-
-        if (string.IsNullOrWhiteSpace(mode))
-        {
-            throw new UnsupportedFileSystemException("Режим файловой системы не указан.");
-        }
 
         Address = address;
         Mode = mode;

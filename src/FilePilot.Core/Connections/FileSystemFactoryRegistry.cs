@@ -22,7 +22,10 @@ public sealed class FileSystemFactoryRegistry
 
     public IFileSystemFactory Get(string mode)
     {
-        ArgumentNullException.ThrowIfNull(mode);
+        if (string.IsNullOrWhiteSpace(mode))
+        {
+            throw new UnsupportedFileSystemException("Режим файловой системы не указан.");
+        }
 
         return _factories.TryGetValue(mode, out var factory)
             ? factory

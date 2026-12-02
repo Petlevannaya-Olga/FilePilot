@@ -21,11 +21,8 @@ internal sealed class LocalPathGuard
 
     public void ValidateConnectionRoot()
     {
-        var volume = Path.GetPathRoot(Root);
-        if (volume is null)
-        {
-            throw new InvalidConnectionAddressException("Не определён корень диска.");
-        }
+        // Root уже нормализован фабрикой из абсолютного пути.
+        var volume = Path.GetPathRoot(Root)!;
 
         var current = volume;
         CheckDirectory(current);
@@ -54,8 +51,7 @@ internal sealed class LocalPathGuard
             return;
         }
 
-        if (segment.EndsWith('.') || segment.EndsWith(' ') ||
-            segment.Contains(':'))
+        if (segment.EndsWith('.') || segment.EndsWith(' '))
         {
             throw new InvalidFileSystemPathException(
                 $"Недопустимое имя Windows: '{segment}'.");

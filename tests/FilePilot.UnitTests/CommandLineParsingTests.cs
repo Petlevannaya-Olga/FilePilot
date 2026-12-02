@@ -155,6 +155,38 @@ public sealed class CommandLineParsingTests
         Assert.False(session.IsConnected);
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("unknown")]
+    public void Connect_InvalidMode_IsRejectedDuringExecution(string mode)
+    {
+        var registry = new CommandRegistry();
+        var factories = new FileSystemFactoryRegistry();
+        factories.Register("local", new UnexpectedCallFactory());
+        StandardCommandDefinitions.Register(registry, factories);
+        var parser = new CommandParser(registry);
+        using var session = new FileSystemSession();
+
+        var command = Assert.IsType<ConnectCommand>(
+            parser.Parse($"connect C:/Work -m \"{mode}\""));
+        Assert.Equal(mode, command.Mode);
+
+        Assert.Throws<UnsupportedFileSystemException>(() => command.Execute(session));
+        Assert.False(session.IsConnected);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void FileSystemFactoryRegistry_RejectsEmptyMode(string? mode)
+    {
+        var registry = new FileSystemFactoryRegistry();
+
+        Assert.Throws<UnsupportedFileSystemException>(() => registry.Get(mode!));
+    }
+
     private sealed class UnexpectedCallFactory : IFileSystemFactory
     {
         public IFileSystemResource Create(string address)

@@ -48,7 +48,6 @@ public sealed class LocalFileSystemFactory : IFileSystemFactory
     {
         if (string.IsNullOrWhiteSpace(address) ||
             address.Contains('\\') ||
-            address.Contains('\0') ||
             address.StartsWith("//?/", StringComparison.Ordinal) ||
             address.StartsWith("//./", StringComparison.Ordinal) ||
             !Path.IsPathFullyQualified(address))
