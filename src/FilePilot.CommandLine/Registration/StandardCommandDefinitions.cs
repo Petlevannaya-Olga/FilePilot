@@ -16,8 +16,8 @@ public static class StandardCommandDefinitions
         ArgumentNullException.ThrowIfNull(registry);
         ArgumentNullException.ThrowIfNull(fileSystems);
 
-        var address = Argument.Required("Address", ArgumentConverters.Text);
-        var mode = Flag.Optional("-m", ArgumentConverters.Text, "local", "Mode");
+        var address = Argument.Required("Address", ArgumentConverters.ToText);
+        var mode = Flag.Optional("-m", ArgumentConverters.ToText, "local", "Mode");
 
         registry.Register(
             new CommandDefinitionBuilder("connect")

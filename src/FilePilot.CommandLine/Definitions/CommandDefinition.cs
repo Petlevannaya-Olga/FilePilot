@@ -2,6 +2,7 @@ using FilePilot.CommandLine.Definitions.Arguments;
 using FilePilot.CommandLine.Parsing;
 using FilePilot.Core.Commands;
 using System.Collections.ObjectModel;
+
 namespace FilePilot.CommandLine.Definitions;
 
 public sealed class CommandDefinition
@@ -16,11 +17,13 @@ public sealed class CommandDefinition
         IEnumerable<IArgumentDefinition> flags, Func<ParsedArguments, ICommand> factory)
     {
         NameParts = Array.AsReadOnly(nameParts);
-        Name = string.Join(" ", NameParts);
+        Name = string.Join(' ', NameParts);
         Positionals = Array.AsReadOnly(positionals.ToArray());
-        Flags = new ReadOnlyDictionary<string, IArgumentDefinition>(flags.ToDictionary(x => x.FlagName!, StringComparer.Ordinal));
+        Flags = new ReadOnlyDictionary<string, IArgumentDefinition>(flags.ToDictionary(x => x.FlagName!,
+            StringComparer.Ordinal));
         _factory = factory;
     }
-    internal ICommand Create(ParsedArguments arguments) => _factory(arguments)
-        ?? throw new InvalidOperationException($"Фабрика '{Name}' вернула null.");
+
+    internal ICommand Create(ParsedArguments arguments) =>
+        _factory(arguments) ?? throw new InvalidOperationException($"Фабрика '{Name}' вернула null.");
 }

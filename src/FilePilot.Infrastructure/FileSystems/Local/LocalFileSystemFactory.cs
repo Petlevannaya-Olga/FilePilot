@@ -47,13 +47,12 @@ public sealed class LocalFileSystemFactory : IFileSystemFactory
     private static void ValidateAddress(string address)
     {
         if (string.IsNullOrWhiteSpace(address) ||
-            address.Contains('\\') ||
+            address.Contains('\\', StringComparison.Ordinal) ||
             address.StartsWith("//?/", StringComparison.Ordinal) ||
             address.StartsWith("//./", StringComparison.Ordinal) ||
             !Path.IsPathFullyQualified(address))
         {
-            throw new InvalidConnectionAddressException(
-                "Требуется абсолютный физический путь с разделителем '/'.");
+            throw new InvalidConnectionAddressException("Требуется абсолютный физический путь с разделителем '/'.");
         }
     }
 }

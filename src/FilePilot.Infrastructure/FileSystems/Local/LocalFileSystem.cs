@@ -16,20 +16,17 @@ public sealed class LocalFileSystem : IFileSystemResource
 
     public void EnsureDirectoryExists(AbsoluteVirtualPath path)
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
         throw new NotImplementedException();
     }
 
     public IEnumerable<FileSystemEntry> EnumerateEntries(
         AbsoluteVirtualPath directory)
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
         throw new NotImplementedException();
     }
 
     public Stream OpenRead(AbsoluteVirtualPath path)
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
         throw new NotImplementedException();
     }
 
@@ -37,7 +34,6 @@ public sealed class LocalFileSystem : IFileSystemResource
         AbsoluteVirtualPath source,
         AbsoluteVirtualPath destination)
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
         throw new NotImplementedException();
     }
 
@@ -45,13 +41,11 @@ public sealed class LocalFileSystem : IFileSystemResource
         AbsoluteVirtualPath source,
         AbsoluteVirtualPath destination)
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
         throw new NotImplementedException();
     }
 
     public void DeleteFile(AbsoluteVirtualPath path)
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
         throw new NotImplementedException();
     }
 

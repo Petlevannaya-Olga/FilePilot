@@ -5,6 +5,6 @@ public interface IArgumentDefinition
     string Name { get; }
     string? FlagName { get; }
     bool IsRequired { get; }
-    object? DefaultValue { get; }
-    object? Convert(string input);
+    internal abstract IArgumentValue DefaultValue { get; }
+    internal abstract IArgumentValue Convert(string input);
 }

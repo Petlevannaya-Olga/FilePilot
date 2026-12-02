@@ -14,7 +14,7 @@ public sealed class CommandRegistry
 
         foreach (var name in _definitions.Keys)
         {
-            if (name == definition.Name ||
+            if (string.Equals(name, definition.Name, StringComparison.Ordinal) ||
                 IsPrefix(name, definition.Name) ||
                 IsPrefix(definition.Name, name))
             {
