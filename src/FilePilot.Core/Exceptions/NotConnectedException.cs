@@ -11,4 +11,8 @@ public sealed class NotConnectedException : FilePilotException
         : base(message, innerException)
     {
     }
+
+    private NotConnectedException() 
+    {
+    }
 }

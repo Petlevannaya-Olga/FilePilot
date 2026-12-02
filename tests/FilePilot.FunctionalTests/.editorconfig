@@ -1,0 +1,12 @@
+[*.cs]
+
+# Allow underscores in test method names
+dotnet_diagnostic.CA1707.severity = none
+
+# Disable .NET naming convention diagnostics
+dotnet_diagnostic.IDE1006.severity = none
+
+dotnet_diagnostic.CA1861.severity = none
+
+# Allow underscores in method names in Rider
+resharper_inconsistent_naming_highlighting = none

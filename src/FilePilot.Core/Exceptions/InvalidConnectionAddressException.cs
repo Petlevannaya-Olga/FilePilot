@@ -11,4 +11,8 @@ public sealed class InvalidConnectionAddressException : FilePilotException
         : base(message, innerException)
     {
     }
+
+    private InvalidConnectionAddressException()
+    {
+    }
 }

@@ -11,4 +11,8 @@ public sealed class UnsupportedFileSystemException : FilePilotException
         : base(message, innerException)
     {
     }
+
+    private UnsupportedFileSystemException()
+    {
+    }
 }

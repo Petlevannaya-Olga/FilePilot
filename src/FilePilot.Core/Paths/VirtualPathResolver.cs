@@ -21,11 +21,11 @@ public static class VirtualPathResolver
 
         foreach (var segment in path.Value.Split('/', StringSplitOptions.RemoveEmptyEntries))
         {
-            if (segment == ".")
+            if (string.Equals(segment, ".", StringComparison.Ordinal))
             {
                 AddRequirement(requiredDirectories, AbsoluteVirtualPath.FromNormalizedSegments(segments));
             }
-            else if (segment == "..")
+            else if (string.Equals(segment, "..", StringComparison.Ordinal))
             {
                 if (segments.Count == 0)
                 {

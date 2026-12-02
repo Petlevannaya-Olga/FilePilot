@@ -13,4 +13,8 @@ public sealed class AccessDeniedException : FileSystemException
         : base(message, innerException)
     {
     }
+
+    private AccessDeniedException()
+    {
+    }
 }

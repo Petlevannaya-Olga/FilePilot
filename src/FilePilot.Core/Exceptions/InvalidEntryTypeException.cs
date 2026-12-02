@@ -13,4 +13,8 @@ public sealed class InvalidEntryTypeException : FileSystemException
         : base(message, innerException)
     {
     }
+
+    private InvalidEntryTypeException()
+    {
+    }
 }

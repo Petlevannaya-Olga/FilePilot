@@ -46,12 +46,14 @@ public sealed record AbsoluteVirtualPath
 
     private static bool HasNormalizedSegments(string value)
     {
-        if (value == "/")
+        if (string.Equals(value, "/", StringComparison.Ordinal))
             return true;
 
         foreach (var segment in value[1..].Split('/'))
         {
-            if (segment == "" || segment == "." || segment == "..")
+            if (string.Equals(segment, "", StringComparison.Ordinal) ||
+                string.Equals(segment, ".", StringComparison.Ordinal) ||
+                string.Equals(segment, "..", StringComparison.Ordinal))
                 return false;
         }
 

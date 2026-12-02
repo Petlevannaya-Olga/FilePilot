@@ -4,8 +4,7 @@ namespace FilePilot.Infrastructure.FileSystems.Local;
 
 internal sealed class LocalPathGuard
 {
-    private static readonly char[] InvalidNameChars =
-        Path.GetInvalidFileNameChars();
+    private static readonly char[] InvalidNameChars = Path.GetInvalidFileNameChars();
 
     private static readonly HashSet<string> ReservedWindowsNames = new(StringComparer.OrdinalIgnoreCase)
     {

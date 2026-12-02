@@ -13,4 +13,8 @@ public sealed class DirectoryEntryNotFoundException : FileSystemException
         : base(message, innerException)
     {
     }
+
+    private DirectoryEntryNotFoundException()
+    {
+    }
 }
