@@ -29,7 +29,8 @@ public static class ArgumentParser
 
             if (LooksLikeFlag(token))
             {
-                ParseFlag(definition, tokens, parsed, ref i);
+                ParseFlag(definition, tokens, parsed, i);
+                i++;
                 continue;
             }
 
@@ -38,8 +39,9 @@ public static class ArgumentParser
                 throw new UnexpectedArgumentException($"Лишний аргумент '{token.Value}'.");
             }
 
-            IArgumentDefinition argument = definition.Positionals[positional++];
+            IArgumentDefinition argument = definition.Positionals[positional];
             parsed.Add(argument, argument.Convert(token.Value));
+            positional++;
         }
 
         // Позиционные аргументы обязательны и заполняются строго по порядку.
@@ -66,7 +68,7 @@ public static class ArgumentParser
         CommandDefinition definition,
         IReadOnlyList<Token> tokens,
         ParsedArguments parsed,
-        ref int index)
+        int index)
     {
         var token = tokens[index];
 
@@ -86,7 +88,8 @@ public static class ArgumentParser
             throw new MissingArgumentException($"Не указано значение флага '{token.Value}'.");
         }
 
-        parsed.Add(flag, flag.Convert(tokens[++index].Value));
+        var value = tokens[index + 1].Value;
+        parsed.Add(flag, flag.Convert(value));
     }
 
     private static MissingArgumentException MissingArgument(IArgumentDefinition argument)

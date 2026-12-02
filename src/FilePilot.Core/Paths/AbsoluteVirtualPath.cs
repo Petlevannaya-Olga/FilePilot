@@ -51,7 +51,7 @@ public sealed record AbsoluteVirtualPath
 
         foreach (var segment in value[1..].Split('/'))
         {
-            if (segment is "" or "." or "..")
+            if (segment == "" || segment == "." || segment == "..")
                 return false;
         }
 

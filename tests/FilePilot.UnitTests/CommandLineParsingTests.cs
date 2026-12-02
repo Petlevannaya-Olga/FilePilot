@@ -27,6 +27,8 @@ public sealed class CommandLineParsingTests
     [Theory]
     [InlineData(@"connect C:\Work", @"C:\Work", "local")]
     [InlineData(@"connect C:\Work -m local", @"C:\Work", "local")]
+    [InlineData(@"connect -m remote C:\Work", @"C:\Work", "remote")]
+    [InlineData("connect -m remote \"C:/My Documents\"", "C:/My Documents", "remote")]
     [InlineData(@"connect C:\Absent -m remote", @"C:\Absent", "remote")]
     public void Parse_Connect_CreatesCommandWithoutExecuting(
         string input, string address, string mode)
@@ -58,6 +60,7 @@ public sealed class CommandLineParsingTests
     [Theory]
     [InlineData("connect")]
     [InlineData(@"connect C:\Work -m")]
+    [InlineData(@"connect C:\Work -m -m local")]
     public void Parse_MissingArgument_Throws(string input)
         => Assert.Throws<MissingArgumentException>(() => CreateParser().Parse(input));
 
@@ -230,5 +233,7 @@ public sealed class CommandLineParsingTests
         Assert.Equal(@"\uD800", DisplayTextEscaper.Escape(new string('\uD800', 1)));
         Assert.Equal(@"\uDB40\uDC61", DisplayTextEscaper.Escape("\U000E0061"));
         Assert.Equal(@"\r\t\u2028\u2029😀x", DisplayTextEscaper.Escape("\r\t\u2028\u2029😀x"));
+        Assert.Equal(@"😀\uDB40\uDC61\n😀", DisplayTextEscaper.Escape("😀\U000E0061\n😀"));
+        Assert.Equal(@"\uDC00x\uD800", DisplayTextEscaper.Escape("\uDC00x\uD800"));
     }
 }

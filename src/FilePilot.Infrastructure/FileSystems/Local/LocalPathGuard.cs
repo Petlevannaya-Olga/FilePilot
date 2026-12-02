@@ -12,34 +12,32 @@ internal sealed class LocalPathGuard
         "CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"
     };
 
-    private readonly string[] _rootPrefixes;
-
     public string Root { get; }
 
     public LocalPathGuard(string root)
     {
         Root = root;
-
-        var volume = Path.GetPathRoot(root) ?? throw new InvalidConnectionAddressException("Не определён корень диска.");
-
-        var prefixes = new List<string> { volume };
-        var current = volume;
-
-        foreach (var segment in root[volume.Length..].Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries))
-        {
-            ValidateSegment(segment);
-            current = Path.Combine(current, segment);
-            prefixes.Add(current);
-        }
-
-        _rootPrefixes = prefixes.ToArray();
     }
 
     public void ValidateConnectionRoot()
     {
-        foreach (var prefix in _rootPrefixes)
+        var volume = Path.GetPathRoot(Root);
+        if (volume is null)
         {
-            CheckDirectory(prefix);
+            throw new InvalidConnectionAddressException("Не определён корень диска.");
+        }
+
+        var current = volume;
+        CheckDirectory(current);
+
+        var segments = Root[volume.Length..].Split(
+            Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries);
+
+        foreach (var segment in segments)
+        {
+            ValidateSegment(segment);
+            current = Path.Combine(current, segment);
+            CheckDirectory(current);
         }
     }
 

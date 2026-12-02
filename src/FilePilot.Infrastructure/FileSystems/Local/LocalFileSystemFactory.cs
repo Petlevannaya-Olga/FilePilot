@@ -22,14 +22,6 @@ public sealed class LocalFileSystemFactory : IFileSystemFactory
         {
             throw new AccessDeniedException($"Нет доступа к '{address}'.", ex);
         }
-        catch (DirectoryNotFoundException ex)
-        {
-            throw new DirectoryEntryNotFoundException($"Каталог '{address}' не найден.", ex);
-        }
-        catch (FileNotFoundException ex)
-        {
-            throw new DirectoryEntryNotFoundException($"Каталог '{address}' не найден.", ex);
-        }
         catch (IOException ex)
         {
             throw new FileSystemOperationException($"Не удалось подключиться к '{address}'.", ex);
@@ -55,8 +47,8 @@ public sealed class LocalFileSystemFactory : IFileSystemFactory
     private static void ValidateAddress(string address)
     {
         if (string.IsNullOrWhiteSpace(address) ||
-            address.Contains('\\', StringComparison.Ordinal) ||
-            address.Contains('\0', StringComparison.Ordinal) ||
+            address.Contains('\\') ||
+            address.Contains('\0') ||
             address.StartsWith("//?/", StringComparison.Ordinal) ||
             address.StartsWith("//./", StringComparison.Ordinal) ||
             !Path.IsPathFullyQualified(address))

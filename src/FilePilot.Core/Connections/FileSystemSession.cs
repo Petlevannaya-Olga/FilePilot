@@ -41,15 +41,8 @@ public sealed class FileSystemSession : IDisposable
         var old = _active;
         _active = (next, fileSystem);
 
-        try
-        {
-            old?.Resource.Dispose();
-        }
-        catch (FileSystemException ex)
-        {
-            throw new FileSystemOperationException(
-                "Новое подключение установлено, но не удалось освободить прежнюю файловую систему.", ex);
-        }
+        DisposeResource(old?.Resource,
+            "Новое подключение установлено, но не удалось освободить прежнюю файловую систему.");
     }
 
     public void Disconnect()
@@ -57,15 +50,8 @@ public sealed class FileSystemSession : IDisposable
         var old = GetRequiredActive();
         _active = null;
 
-        try
-        {
-            old.Resource.Dispose();
-        }
-        catch (FileSystemException ex)
-        {
-            throw new FileSystemOperationException(
-                "Подключение отключено, но не удалось освободить файловую систему.", ex);
-        }
+        DisposeResource(old.Resource,
+            "Подключение отключено, но не удалось освободить файловую систему.");
     }
 
     public void Dispose()
@@ -79,6 +65,18 @@ public sealed class FileSystemSession : IDisposable
         var old = _active;
         _active = null;
         old?.Resource.Dispose();
+    }
+
+    private static void DisposeResource(IFileSystemResource? resource, string errorMessage)
+    {
+        try
+        {
+            resource?.Dispose();
+        }
+        catch (FileSystemException ex)
+        {
+            throw new FileSystemOperationException(errorMessage, ex);
+        }
     }
 
     private (FileSystemConnection Connection, IFileSystemResource Resource)

@@ -11,7 +11,6 @@ public sealed class LocalFileSystem : IFileSystemResource
 
     internal LocalFileSystem(LocalPathGuard guard)
     {
-        ArgumentNullException.ThrowIfNull(guard);
         _guard = guard;
     }
 

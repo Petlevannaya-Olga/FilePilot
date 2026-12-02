@@ -58,7 +58,8 @@ public static class Tokenizer
 
     private static Token ReadQuotedToken(string input, ref int index)
     {
-        var start = index++;
+        var start = index;
+        index++;
 
         // Обратная косая черта — обычный символ. Escape-последовательностей нет.
         while (index < input.Length && input[index] != '"')

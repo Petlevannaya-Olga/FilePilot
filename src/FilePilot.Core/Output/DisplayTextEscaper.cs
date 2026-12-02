@@ -9,12 +9,14 @@ public static class DisplayTextEscaper
     {
         ArgumentNullException.ThrowIfNull(value);
         var result = new StringBuilder();
+        var index = 0;
 
-        for (var i = 0; i < value.Length; i++)
+        while (index < value.Length)
         {
-            var character = value[i];
+            // Один символ Unicode может занимать две позиции в строке UTF-16.
+            var length = char.IsSurrogatePair(value, index) ? 2 : 1;
 
-            switch (character)
+            switch (value[index])
             {
                 case '\\':
                     result.Append(@"\\");
@@ -29,22 +31,21 @@ public static class DisplayTextEscaper
                     result.Append(@"\t");
                     break;
                 default:
-                    var isPair = char.IsSurrogatePair(value, i);
-
-                    if (NeedsEscaping(value, i))
+                    if (NeedsEscaping(value, index))
                     {
-                        result.Append($@"\u{(int)character:X4}");
-                        if (isPair)
-                            result.Append($@"\u{(int)value[++i]:X4}");
+                        for (var i = 0; i < length; i++)
+                        {
+                            result.Append($@"\u{(int)value[index + i]:X4}");
+                        }
                     }
                     else
                     {
-                        result.Append(character);
-                        if (isPair)
-                            result.Append(value[++i]);
+                        result.Append(value, index, length);
                     }
                     break;
             }
+
+            index += length;
         }
 
         return result.ToString();
@@ -52,9 +53,11 @@ public static class DisplayTextEscaper
 
     private static bool NeedsEscaping(string value, int index)
     {
-        return char.GetUnicodeCategory(value, index) is
-            UnicodeCategory.Control or UnicodeCategory.Format or
-            UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator or
-            UnicodeCategory.Surrogate;
+        var category = char.GetUnicodeCategory(value, index);
+        return category == UnicodeCategory.Control ||
+               category == UnicodeCategory.Format ||
+               category == UnicodeCategory.LineSeparator ||
+               category == UnicodeCategory.ParagraphSeparator ||
+               category == UnicodeCategory.Surrogate;
     }
 }
