@@ -1,6 +1,7 @@
 using FilePilot.CommandLine.Exceptions;
 using FilePilot.CommandLine.Definitions;
 using FilePilot.Core.Commands;
+using FilePilot.Core.Abstractions;
 using FilePilot.Core.Exceptions;
 using FilePilot.Core.Output;
 using FilePilot.Core.Paths;
@@ -121,6 +122,42 @@ public sealed class CommandLineParsingTests
         Assert.IsType<TestCommand>(new CommandParser(registry).Parse("tree"));
     }
 
+    [Fact]
+    public void Registry_PrefixWithoutSeparator_IsNotAmbiguous()
+    {
+        var registry = new CommandRegistry();
+        registry.Register(Define("tree"));
+        registry.Register(Define("trees goto"));
+        var parser = new CommandParser(registry);
+
+        Assert.IsType<TestCommand>(parser.Parse("tree"));
+        Assert.IsType<TestCommand>(parser.Parse("trees goto"));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Connect_EmptyAddress_IsRejectedDuringExecution(string address)
+    {
+        var registry = new CommandRegistry();
+        var factories = new FileSystemFactoryRegistry();
+        factories.Register("local", new UnexpectedCallFactory());
+        StandardCommandDefinitions.Register(registry, factories);
+        var parser = new CommandParser(registry);
+        using var session = new FileSystemSession();
+
+        var command = parser.Parse($"connect \"{address}\"");
+
+        Assert.Throws<InvalidConnectionAddressException>(() => command.Execute(session));
+        Assert.False(session.IsConnected);
+    }
+
+    private sealed class UnexpectedCallFactory : IFileSystemFactory
+    {
+        public IFileSystemResource Create(string address)
+            => throw new InvalidOperationException("Фабрика не должна вызываться.");
+    }
+
     private static CommandDefinition Define(string name)
         => new CommandDefinitionBuilder(name).CreateWith(_ => new TestCommand()).Build();
 
@@ -151,6 +188,28 @@ public sealed class CommandLineParsingTests
     }
 
     [Fact]
+    public void Resolve_RequiredDirectories_AreReadOnly()
+    {
+        var result = VirtualPathResolver.Resolve(
+            VirtualPath.Parse("/a/../b/"), AbsoluteVirtualPath.Root);
+        var directories = Assert.IsAssignableFrom<IList<AbsoluteVirtualPath>>(
+            result.RequiredDirectories);
+
+        Assert.Throws<NotSupportedException>(() => directories.Clear());
+        Assert.Equal(new[] { "/a", "/b" }, result.RequiredDirectories.Select(x => x.Value));
+    }
+
+    [Fact]
+    public void Resolve_ReturnsRoot_WhenAllSegmentsAreRemoved()
+    {
+        var result = VirtualPathResolver.Resolve(
+            VirtualPath.Parse("/a/.."), AbsoluteVirtualPath.Root);
+
+        Assert.Same(AbsoluteVirtualPath.Root, result.Target);
+        Assert.Equal("/a", Assert.Single(result.RequiredDirectories).Value);
+    }
+
+    [Fact]
     public void Resolve_OutsideRoot_Throws()
         => Assert.Throws<PathOutsideRootException>(() =>
             VirtualPathResolver.Resolve(VirtualPath.Parse("/../file"), AbsoluteVirtualPath.Root));
@@ -170,5 +229,6 @@ public sealed class CommandLineParsingTests
         Assert.Equal(@"a\n\u0000\u001B\u202E\\", DisplayTextEscaper.Escape("a\n\0\u001B\u202E\\"));
         Assert.Equal(@"\uD800", DisplayTextEscaper.Escape(new string('\uD800', 1)));
         Assert.Equal(@"\uDB40\uDC61", DisplayTextEscaper.Escape("\U000E0061"));
+        Assert.Equal(@"\r\t\u2028\u2029😀x", DisplayTextEscaper.Escape("\r\t\u2028\u2029😀x"));
     }
 }

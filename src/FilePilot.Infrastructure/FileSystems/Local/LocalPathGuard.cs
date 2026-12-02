@@ -7,6 +7,11 @@ internal sealed class LocalPathGuard
     private static readonly char[] InvalidNameChars =
         Path.GetInvalidFileNameChars();
 
+    private static readonly HashSet<string> ReservedWindowsNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"
+    };
+
     private readonly string[] _rootPrefixes;
 
     public string Root { get; }
@@ -61,12 +66,7 @@ internal sealed class LocalPathGuard
         var dot = segment.IndexOf('.');
         var device = (dot < 0 ? segment : segment[..dot]).TrimEnd(' ');
 
-        if (device.Equals("CON", StringComparison.OrdinalIgnoreCase) ||
-            device.Equals("PRN", StringComparison.OrdinalIgnoreCase) ||
-            device.Equals("AUX", StringComparison.OrdinalIgnoreCase) ||
-            device.Equals("NUL", StringComparison.OrdinalIgnoreCase) ||
-            device.Equals("CONIN$", StringComparison.OrdinalIgnoreCase) ||
-            device.Equals("CONOUT$", StringComparison.OrdinalIgnoreCase) ||
+        if (ReservedWindowsNames.Contains(device) ||
             (device.Length == 4 &&
              (device.StartsWith("COM", StringComparison.OrdinalIgnoreCase) ||
               device.StartsWith("LPT", StringComparison.OrdinalIgnoreCase)) &&

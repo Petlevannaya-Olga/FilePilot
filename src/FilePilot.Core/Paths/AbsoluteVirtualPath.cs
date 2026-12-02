@@ -36,6 +36,14 @@ public sealed record AbsoluteVirtualPath
         return value.Length == 1 ? Root : new AbsoluteVirtualPath(value);
     }
 
+    // Сегменты уже проверены и нормализованы резолвером.
+    internal static AbsoluteVirtualPath FromNormalizedSegments(List<string> segments)
+    {
+        return segments.Count == 0
+            ? Root
+            : new AbsoluteVirtualPath("/" + string.Join('/', segments));
+    }
+
     private static bool HasNormalizedSegments(string value)
     {
         if (value == "/")

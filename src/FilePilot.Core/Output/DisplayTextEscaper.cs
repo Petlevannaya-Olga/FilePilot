@@ -13,8 +13,6 @@ public static class DisplayTextEscaper
         for (var i = 0; i < value.Length; i++)
         {
             var character = value[i];
-            var category = char.GetUnicodeCategory(value, i);
-            var isPair = char.IsSurrogatePair(value, i);
 
             switch (character)
             {
@@ -31,9 +29,9 @@ public static class DisplayTextEscaper
                     result.Append(@"\t");
                     break;
                 default:
-                    if (category is UnicodeCategory.Control or UnicodeCategory.Format or
-                        UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator or
-                        UnicodeCategory.Surrogate)
+                    var isPair = char.IsSurrogatePair(value, i);
+
+                    if (NeedsEscaping(value, i))
                     {
                         result.Append($@"\u{(int)character:X4}");
                         if (isPair)
@@ -50,5 +48,13 @@ public static class DisplayTextEscaper
         }
 
         return result.ToString();
+    }
+
+    private static bool NeedsEscaping(string value, int index)
+    {
+        return char.GetUnicodeCategory(value, index) is
+            UnicodeCategory.Control or UnicodeCategory.Format or
+            UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator or
+            UnicodeCategory.Surrogate;
     }
 }

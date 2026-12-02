@@ -18,11 +18,6 @@ public sealed class ConnectCommand : ICommand
     {
         ArgumentNullException.ThrowIfNull(factories);
 
-        if (string.IsNullOrWhiteSpace(address))
-        {
-            throw new InvalidConnectionAddressException("Адрес подключения не указан.");
-        }
-
         if (string.IsNullOrWhiteSpace(mode))
         {
             throw new UnsupportedFileSystemException("Режим файловой системы не указан.");

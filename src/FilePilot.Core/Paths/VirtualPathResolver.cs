@@ -23,7 +23,7 @@ public static class VirtualPathResolver
         {
             if (segment == ".")
             {
-                AddRequirement(requiredDirectories, BuildPath(segments));
+                AddRequirement(requiredDirectories, AbsoluteVirtualPath.FromNormalizedSegments(segments));
             }
             else if (segment == "..")
             {
@@ -33,7 +33,7 @@ public static class VirtualPathResolver
                         $"Путь '{path.Value}' выходит за корень подключения.");
                 }
 
-                AddRequirement(requiredDirectories, BuildPath(segments));
+                AddRequirement(requiredDirectories, AbsoluteVirtualPath.FromNormalizedSegments(segments));
                 segments.RemoveAt(segments.Count - 1);
             }
             else
@@ -42,7 +42,7 @@ public static class VirtualPathResolver
             }
         }
 
-        var target = BuildPath(segments);
+        var target = AbsoluteVirtualPath.FromNormalizedSegments(segments);
 
         if (path.Value.EndsWith('/'))
             AddRequirement(requiredDirectories, target);
@@ -55,12 +55,5 @@ public static class VirtualPathResolver
     {
         if (directories.Count == 0 || directories[^1] != directory)
             directories.Add(directory);
-    }
-
-    private static AbsoluteVirtualPath BuildPath(List<string> segments)
-    {
-        return segments.Count == 0
-            ? AbsoluteVirtualPath.Root
-            : AbsoluteVirtualPath.Parse("/" + string.Join('/', segments));
     }
 }

@@ -6,7 +6,8 @@ public sealed class PathResolution
 
     public IReadOnlyList<AbsoluteVirtualPath> RequiredDirectories { get; }
 
-    internal PathResolution(AbsoluteVirtualPath target, IReadOnlyList<AbsoluteVirtualPath> requiredDirectories)
+    // Резолвер передаёт владение списком и больше его не изменяет.
+    internal PathResolution(AbsoluteVirtualPath target, List<AbsoluteVirtualPath> requiredDirectories)
     {
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(requiredDirectories);
@@ -14,6 +15,6 @@ public sealed class PathResolution
         Target = target;
         RequiredDirectories = requiredDirectories.Count == 0
             ? Array.Empty<AbsoluteVirtualPath>()
-            : Array.AsReadOnly(requiredDirectories.ToArray());
+            : requiredDirectories.AsReadOnly();
     }
 }

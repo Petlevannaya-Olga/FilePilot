@@ -55,6 +55,8 @@ public sealed class CommandRegistry
 
     private static bool IsPrefix(string prefix, string name)
     {
-        return name.StartsWith(prefix + " ", StringComparison.Ordinal);
+        return name.Length > prefix.Length &&
+               name.StartsWith(prefix, StringComparison.Ordinal) &&
+               name[prefix.Length] == ' ';
     }
 }
