@@ -13,8 +13,14 @@ public sealed class CommandDefinitionBuilder
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         _nameParts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (_nameParts.Any(part => !char.IsAsciiLetter(part[0]) || part.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '-')))
-            throw new ArgumentException("Некорректное имя команды.", nameof(name));
+        foreach (var part in _nameParts)
+        {
+            if (!char.IsAsciiLetter(part[0]) ||
+                part.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '-'))
+            {
+                throw new ArgumentException("Некорректное имя команды.", nameof(name));
+            }
+        }
     }
     public CommandDefinitionBuilder Add<T>(ArgumentDefinition<T> argument)
     {

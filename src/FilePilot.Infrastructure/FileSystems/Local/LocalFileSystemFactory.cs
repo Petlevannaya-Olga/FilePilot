@@ -7,7 +7,6 @@ public sealed class LocalFileSystemFactory : IFileSystemFactory
 {
     public IFileSystemResource Create(string address)
     {
-        ArgumentNullException.ThrowIfNull(address);
         ValidateAddress(address);
 
         try

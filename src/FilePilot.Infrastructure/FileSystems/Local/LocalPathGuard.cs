@@ -59,9 +59,7 @@ internal sealed class LocalPathGuard
         }
 
         var dot = segment.IndexOf('.');
-        var device = (dot < 0
-            ? segment.AsSpan()
-            : segment.AsSpan(0, dot)).TrimEnd(' ');
+        var device = (dot < 0 ? segment : segment[..dot]).TrimEnd(' ');
 
         if (device.Equals("CON", StringComparison.OrdinalIgnoreCase) ||
             device.Equals("PRN", StringComparison.OrdinalIgnoreCase) ||

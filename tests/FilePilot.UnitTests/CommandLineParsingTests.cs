@@ -1,0 +1,174 @@
+using FilePilot.CommandLine.Exceptions;
+using FilePilot.CommandLine.Definitions;
+using FilePilot.Core.Commands;
+using FilePilot.Core.Exceptions;
+using FilePilot.Core.Output;
+using FilePilot.Core.Paths;
+using FilePilot.CommandLine.Parsing;
+using FilePilot.CommandLine.Registration;
+using FilePilot.CommandLine.Tokenization;
+using FilePilot.Core.Commands.Connection;
+using FilePilot.Core.Connections;
+using Xunit;
+
+namespace FilePilot.UnitTests;
+
+public sealed class CommandLineParsingTests
+{
+    private static CommandParser CreateParser()
+    {
+        var registry = new CommandRegistry();
+        var fileSystems = new FileSystemFactoryRegistry();
+        StandardCommandDefinitions.Register(registry, fileSystems);
+        return new CommandParser(registry);
+    }
+
+    [Theory]
+    [InlineData(@"connect C:\Work", @"C:\Work", "local")]
+    [InlineData(@"connect C:\Work -m local", @"C:\Work", "local")]
+    [InlineData(@"connect C:\Absent -m remote", @"C:\Absent", "remote")]
+    public void Parse_Connect_CreatesCommandWithoutExecuting(
+        string input, string address, string mode)
+    {
+        var command = Assert.IsType<ConnectCommand>(CreateParser().Parse(input));
+        Assert.Equal(address, command.Address);
+        Assert.Equal(mode, command.Mode);
+    }
+
+    [Fact]
+    public void Tokenize_SplitsInputAndPreservesPositions()
+    {
+        var tokens = Tokenizer.Tokenize(@"connect C:\Work -m local");
+        Assert.Equal(4, tokens.Count);
+        Assert.Equal(new Token("connect", false, 0), tokens[0]);
+        Assert.Equal(new Token(@"C:\Work", false, 8), tokens[1]);
+        Assert.Equal(new Token("-m", false, 16), tokens[2]);
+        Assert.Equal(new Token("local", false, 19), tokens[3]);
+    }
+
+    [Fact]
+    public void Tokenize_Whitespace_ReturnsEmptyList()
+        => Assert.Empty(Tokenizer.Tokenize(" \t  "));
+
+    [Fact]
+    public void Parse_UnknownCommand_Throws()
+        => Assert.Throws<UnknownCommandException>(() => CreateParser().Parse("other"));
+
+    [Theory]
+    [InlineData("connect")]
+    [InlineData(@"connect C:\Work -m")]
+    public void Parse_MissingArgument_Throws(string input)
+        => Assert.Throws<MissingArgumentException>(() => CreateParser().Parse(input));
+
+    [Fact]
+    public void Parse_UnknownFlag_Throws()
+        => Assert.Throws<UnknownFlagException>(() => CreateParser().Parse(@"connect C:\Work -x local"));
+
+    [Fact]
+    public void Parse_DuplicateFlag_Throws()
+        => Assert.Throws<DuplicateFlagException>(() => CreateParser().Parse(@"connect C:\Work -m local -m local"));
+
+    [Fact]
+    public void Parse_UnexpectedArgument_Throws()
+        => Assert.Throws<UnexpectedArgumentException>(() => CreateParser().Parse(@"connect C:\Work extra"));
+
+    [Theory]
+    [InlineData("connect \"C:/My Documents/My Project\"", "C:/My Documents/My Project")]
+    [InlineData("connect \"C:\\new\\test\"", "C:\\new\\test")]
+    [InlineData("connect \"C:/work\\u0041\"", "C:/work\\u0041")]
+    public void Parse_QuotedAddress_PreservesText(string input, string expected)
+    {
+        var command = Assert.IsType<ConnectCommand>(CreateParser().Parse(input));
+        Assert.Equal(expected, command.Address);
+    }
+
+    [Theory]
+    [InlineData("connect C:/work\0")]
+    [InlineData("connect C:/work\n")]
+    [InlineData("connect \"C:/work\r\"")]
+    [InlineData("connect C:/work\u001b")]
+    public void Tokenize_ControlCharacters_Throws(string input)
+        => Assert.Throws<TokenizationException>(() => Tokenizer.Tokenize(input));
+
+    [Theory]
+    [InlineData("connect \"C:/work")]
+    [InlineData("connect C:/wo\"rk")]
+    [InlineData("connect \"C:/work\"extra")]
+    public void Tokenize_InvalidQuotes_Throws(string input)
+        => Assert.Throws<TokenizationException>(() => Tokenizer.Tokenize(input));
+
+    [Fact]
+    public void Registry_CompoundCommands_RejectsAmbiguousNames()
+    {
+        var registry = new CommandRegistry();
+        registry.Register(Define("tree goto"));
+        Assert.Throws<ArgumentException>(() => registry.Register(Define("tree")));
+        Assert.Throws<ArgumentException>(() => registry.Register(Define("tree goto")));
+        registry.Register(Define("tree list"));
+        var parser = new CommandParser(registry);
+        Assert.IsType<TestCommand>(parser.Parse("tree goto"));
+        Assert.IsType<TestCommand>(parser.Parse("tree list"));
+        Assert.Throws<UnknownCommandException>(() => parser.Parse("tree"));
+        Assert.Throws<UnknownCommandException>(() => parser.Parse("tree \"goto\""));
+    }
+
+    [Fact]
+    public void Registry_ExistingShortCommand_RejectsLongerName()
+    {
+        var registry = new CommandRegistry();
+        registry.Register(Define("tree"));
+        Assert.Throws<ArgumentException>(() => registry.Register(Define("tree goto")));
+        Assert.IsType<TestCommand>(new CommandParser(registry).Parse("tree"));
+    }
+
+    private static CommandDefinition Define(string name)
+        => new CommandDefinitionBuilder(name).CreateWith(_ => new TestCommand()).Build();
+
+    private sealed class TestCommand : ICommand
+    {
+        public void Execute(FileSystemSession session) { }
+    }
+
+    [Theory]
+    [InlineData("/", "/", "/")]
+    [InlineData("/folder/file", "/other", "/folder/file")]
+    [InlineData("../file", "/folder", "/file")]
+    [InlineData("folder//./file", "/", "/folder/file")]
+    public void Resolve_NormalizesPath(string path, string current, string expected)
+    {
+        var result = VirtualPathResolver.Resolve(
+            VirtualPath.Parse(path), AbsoluteVirtualPath.Parse(current));
+        Assert.Equal(expected, result.Target.Value);
+    }
+
+    [Fact]
+    public void Resolve_PreservesIntermediateDirectoryRequirements()
+    {
+        var result = VirtualPathResolver.Resolve(
+            VirtualPath.Parse("/a/../b/"), AbsoluteVirtualPath.Root);
+        Assert.Equal("/b", result.Target.Value);
+        Assert.Equal(new[] { "/a", "/b" }, result.RequiredDirectories.Select(x => x.Value));
+    }
+
+    [Fact]
+    public void Resolve_OutsideRoot_Throws()
+        => Assert.Throws<PathOutsideRootException>(() =>
+            VirtualPathResolver.Resolve(VirtualPath.Parse("/../file"), AbsoluteVirtualPath.Root));
+
+    [Theory]
+    [InlineData("/a//b")]
+    [InlineData("/a/.")]
+    [InlineData("/a/..")]
+    [InlineData("/a/")]
+    public void AbsolutePath_RejectsNonNormalizedPaths(string path)
+        => Assert.Throws<InvalidVirtualPathException>(() => AbsoluteVirtualPath.Parse(path));
+
+    [Fact]
+    public void Escape_PreservesOrdinaryTextAndEscapesUnsafeCharacters()
+    {
+        Assert.Equal("Документы 😀", DisplayTextEscaper.Escape("Документы 😀"));
+        Assert.Equal(@"a\n\u0000\u001B\u202E\\", DisplayTextEscaper.Escape("a\n\0\u001B\u202E\\"));
+        Assert.Equal(@"\uD800", DisplayTextEscaper.Escape(new string('\uD800', 1)));
+        Assert.Equal(@"\uDB40\uDC61", DisplayTextEscaper.Escape("\U000E0061"));
+    }
+}

@@ -14,10 +14,6 @@ public static class CompositionRoot
         IAnsiConsole error,
         bool showInteractiveUi)
     {
-        ArgumentNullException.ThrowIfNull(input);
-        ArgumentNullException.ThrowIfNull(output);
-        ArgumentNullException.ThrowIfNull(error);
-
         var fileSystems = new FileSystemFactoryRegistry();
         fileSystems.Register("local", new LocalFileSystemFactory());
 

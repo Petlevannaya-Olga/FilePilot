@@ -10,7 +10,9 @@ var error = CreateConsole(Console.Error, Console.IsErrorRedirected);
 
 var showInteractiveUi = !Console.IsInputRedirected && !Console.IsOutputRedirected;
 
-CompositionRoot.Create(Console.In, output, error, showInteractiveUi).Run();
+CompositionRoot
+    .Create(Console.In, output, error, showInteractiveUi)
+    .Run();
 
 static IAnsiConsole CreateConsole(TextWriter writer, bool redirected)
 {

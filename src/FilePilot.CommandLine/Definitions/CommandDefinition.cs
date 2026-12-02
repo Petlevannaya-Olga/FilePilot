@@ -15,7 +15,7 @@ public sealed class CommandDefinition
     internal CommandDefinition(string[] nameParts, IEnumerable<IArgumentDefinition> positionals,
         IEnumerable<IArgumentDefinition> flags, Func<ParsedArguments, ICommand> factory)
     {
-        NameParts = Array.AsReadOnly((string[])nameParts.Clone());
+        NameParts = Array.AsReadOnly(nameParts);
         Name = string.Join(" ", NameParts);
         Positionals = Array.AsReadOnly(positionals.ToArray());
         Flags = new ReadOnlyDictionary<string, IArgumentDefinition>(flags.ToDictionary(x => x.FlagName!, StringComparer.Ordinal));

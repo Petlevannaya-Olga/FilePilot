@@ -15,4 +15,9 @@
         <Using Include="Xunit"/>
     </ItemGroup>
 
+    <ItemGroup>
+      <ProjectReference Include="..\..\src\FilePilot.CommandLine\FilePilot.CommandLine.csproj" />
+      <ProjectReference Include="..\..\src\FilePilot.Core\FilePilot.Core.csproj" />
+    </ItemGroup>
+
 </Project>

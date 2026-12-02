@@ -9,8 +9,7 @@ public sealed class FlagArgument<T> : ArgumentDefinition<T>
         bool required, T defaultValue)
         : base(name, converter, required, defaultValue)
     {
-        if (flag is null || flag.Length != 2 || flag[0] != '-' ||
-            !char.IsAsciiLetter(flag[1]))
+        if (flag is null || flag.Length != 2 || flag[0] != '-' || !char.IsAsciiLetter(flag[1]))
         {
             throw new ArgumentException(
                 "Флаг должен состоять из дефиса и одной латинской буквы.",

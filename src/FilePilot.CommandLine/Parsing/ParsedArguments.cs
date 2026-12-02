@@ -4,13 +4,9 @@ namespace FilePilot.CommandLine.Parsing;
 
 public sealed class ParsedArguments
 {
-    private readonly Dictionary<IArgumentDefinition, object?> _values;
+    private readonly Dictionary<IArgumentDefinition, object?> _values = new();
 
-    internal ParsedArguments(int capacity)
-    {
-        _values = new Dictionary<IArgumentDefinition, object?>(
-            capacity, ReferenceEqualityComparer.Instance);
-    }
+    internal ParsedArguments() { }
 
     internal bool Contains(IArgumentDefinition argument) => _values.ContainsKey(argument);
     internal void Add(IArgumentDefinition argument, object? value) => _values.Add(argument, value);

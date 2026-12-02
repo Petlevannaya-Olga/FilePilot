@@ -4,8 +4,7 @@ namespace FilePilot.ConsoleApp.Presentation;
 
 internal static class ConsoleTheme
 {
-    public static Style Title { get; } =
-        new(Color.CornflowerBlue, decoration: Decoration.Bold);
+    public static Style Title { get; } = new(Color.CornflowerBlue, decoration: Decoration.Bold);
 
     public static Style Disconnected { get; } = new(Color.Yellow);
     public static Style Connected { get; } = new(Color.Green);

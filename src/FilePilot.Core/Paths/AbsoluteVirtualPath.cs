@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using FilePilot.Core.Exceptions;
 
 namespace FilePilot.Core.Paths;
@@ -37,48 +36,15 @@ public sealed record AbsoluteVirtualPath
         return value.Length == 1 ? Root : new AbsoluteVirtualPath(value);
     }
 
-    // Виртуальный путь уже проверен на пустоту и NUL при создании VirtualPath.
-    internal static bool TryFromNormalized(
-        VirtualPath path,
-        [NotNullWhen(true)] out AbsoluteVirtualPath? result)
-    {
-        if (!path.IsAbsolute || !HasNormalizedSegments(path.Value))
-        {
-            result = null;
-            return false;
-        }
-
-        result = path.Value.Length == 1 ? Root : new AbsoluteVirtualPath(path.Value);
-        return true;
-    }
-
     private static bool HasNormalizedSegments(string value)
     {
-        if (value.Length == 1)
+        if (value == "/")
             return true;
 
-        var remaining = value.AsSpan(1);
-
-        while (true)
+        foreach (var segment in value[1..].Split('/'))
         {
-            var separatorIndex = remaining.IndexOf('/');
-            var segment = separatorIndex < 0
-                ? remaining
-                : remaining[..separatorIndex];
-
-            if (segment.IsEmpty ||
-                segment.SequenceEqual(".".AsSpan()) ||
-                segment.SequenceEqual("..".AsSpan()))
-            {
+            if (segment is "" or "." or "..")
                 return false;
-            }
-
-            if (separatorIndex < 0)
-            {
-                break;
-            }
-
-            remaining = remaining[(separatorIndex + 1)..];
         }
 
         return true;

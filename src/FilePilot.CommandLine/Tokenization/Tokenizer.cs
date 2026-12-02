@@ -1,4 +1,3 @@
-using System.Text;
 using FilePilot.CommandLine.Exceptions;
 
 namespace FilePilot.CommandLine.Tokenization;
@@ -9,15 +8,25 @@ public static class Tokenizer
     {
         ArgumentNullException.ThrowIfNull(input);
 
+        for (var i = 0; i < input.Length; i++)
+        {
+            if (char.IsControl(input[i]) && input[i] != '\t')
+            {
+                throw new TokenizationException(
+                    $"Недопустимый управляющий символ в позиции {i}.");
+            }
+        }
+
         var tokens = new List<Token>();
         var index = 0;
 
         while (index < input.Length)
         {
-            SkipWhitespace(input, ref index);
-
-            if (index == input.Length)
-                break;
+            if (char.IsWhiteSpace(input[index]))
+            {
+                index++;
+                continue;
+            }
 
             var token = input[index] == '"'
                 ? ReadQuotedToken(input, ref index)
@@ -27,14 +36,6 @@ public static class Tokenizer
         }
 
         return tokens.AsReadOnly();
-    }
-
-    private static void SkipWhitespace(string input, ref int index)
-    {
-        while (index < input.Length && char.IsWhiteSpace(input[index]))
-        {
-            index++;
-        }
     }
 
     private static Token ReadUnquotedToken(string input, ref int index)
@@ -58,42 +59,10 @@ public static class Tokenizer
     private static Token ReadQuotedToken(string input, ref int index)
     {
         var start = index++;
-        var segmentStart = index;
-        StringBuilder? value = null;
 
+        // Обратная косая черта — обычный символ. Escape-последовательностей нет.
         while (index < input.Length && input[index] != '"')
         {
-            if (input[index] == '\\' && index + 1 < input.Length)
-            {
-                var escape = input[index + 1];
-
-                if (escape is '"' or '\\' or 'u' or 'n' or 'r' or 't')
-                {
-                    value ??= new StringBuilder();
-                    value.Append(input.AsSpan(segmentStart, index - segmentStart));
-
-                    if (escape == 'u')
-                    {
-                        AppendUnicodeEscape(input, ref index, value);
-                    }
-                    else
-                    {
-                        value.Append(escape switch
-                        {
-                            'n' => '\n',
-                            'r' => '\r',
-                            't' => '\t',
-                            _ => escape
-                        });
-                        index += 2;
-                    }
-
-                    segmentStart = index;
-                    continue;
-                }
-            }
-
-            // Неизвестные escape-последовательности остаются без изменений.
             index++;
         }
 
@@ -103,7 +72,8 @@ public static class Tokenizer
                 $"Незакрытая кавычка в позиции {start}.");
         }
 
-        var end = index++;
+        var value = input[(start + 1)..index];
+        index++;
 
         if (index < input.Length && !char.IsWhiteSpace(input[index]))
         {
@@ -111,82 +81,6 @@ public static class Tokenizer
                 $"Ожидается разделитель после кавычек в позиции {index}.");
         }
 
-        // Для обычных кавычек достаточно одной результирующей строки.
-        if (value is null)
-        {
-            return new Token(input[(start + 1)..end], true, start);
-        }
-
-        value.Append(input.AsSpan(segmentStart, end - segmentStart));
-        return new Token(value.ToString(), true, start);
-    }
-
-    private static void AppendUnicodeEscape(
-        string input,
-        ref int index,
-        StringBuilder value)
-    {
-        var decoded = ReadUnicodeEscape(input, index);
-
-        if (char.IsLowSurrogate(decoded))
-        {
-            throw InvalidUnicodeEscape(index);
-        }
-
-        if (char.IsHighSurrogate(decoded))
-        {
-            if (input.Length - index < 12 ||
-                input[index + 6] != '\\' ||
-                input[index + 7] != 'u')
-            {
-                throw InvalidUnicodeEscape(index);
-            }
-
-            var low = ReadUnicodeEscape(input, index + 6);
-
-            if (!char.IsLowSurrogate(low))
-            {
-                throw InvalidUnicodeEscape(index + 6);
-            }
-
-            value.Append(decoded).Append(low);
-            index += 12;
-            return;
-        }
-
-        value.Append(decoded);
-        index += 6;
-    }
-
-    private static char ReadUnicodeEscape(string input, int index)
-    {
-        if (input.Length - index < 6)
-        {
-            throw InvalidUnicodeEscape(index);
-        }
-
-        var code = 0;
-
-        for (var i = index + 2; i < index + 6; i++)
-        {
-            var digit = input[i] switch
-            {
-                >= '0' and <= '9' => input[i] - '0',
-                >= 'a' and <= 'f' => input[i] - 'a' + 10,
-                >= 'A' and <= 'F' => input[i] - 'A' + 10,
-                _ => throw InvalidUnicodeEscape(index)
-            };
-
-            code = (code << 4) | digit;
-        }
-
-        return (char)code;
-    }
-
-    private static TokenizationException InvalidUnicodeEscape(int index)
-    {
-        return new TokenizationException(
-            $"Некорректная последовательность Unicode в позиции {index}: " +
-            "ожидается \\uXXXX с корректной суррогатной парой при необходимости.");
+        return new Token(value, true, start);
     }
 }

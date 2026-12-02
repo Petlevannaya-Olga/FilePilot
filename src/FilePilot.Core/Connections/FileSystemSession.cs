@@ -25,7 +25,6 @@ public sealed class FileSystemSession : IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(factory);
-        ArgumentNullException.ThrowIfNull(address);
         ArgumentException.ThrowIfNullOrWhiteSpace(mode);
 
         if (string.IsNullOrWhiteSpace(address))

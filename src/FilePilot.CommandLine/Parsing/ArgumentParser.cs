@@ -20,8 +20,7 @@ public static class ArgumentParser
             throw new ArgumentOutOfRangeException(nameof(start));
         }
 
-        var parsed = new ParsedArguments(
-            definition.Positionals.Count + definition.Flags.Count);
+        var parsed = new ParsedArguments();
         var positional = 0;
 
         for (var i = start; i < tokens.Count; i++)

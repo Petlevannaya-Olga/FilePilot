@@ -20,10 +20,6 @@ public sealed class FileSystemConnection
         string address,
         string mode)
     {
-        ArgumentNullException.ThrowIfNull(fileSystem);
-        ArgumentException.ThrowIfNullOrWhiteSpace(address);
-        ArgumentException.ThrowIfNullOrWhiteSpace(mode);
-
         FileSystem = fileSystem;
         Address = address;
         Mode = mode;
