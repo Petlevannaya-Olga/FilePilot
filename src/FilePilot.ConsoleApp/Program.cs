@@ -13,6 +13,7 @@ var showInteractiveUi = !Console.IsInputRedirected && !Console.IsOutputRedirecte
 CompositionRoot
     .Create(Console.In, output, error, showInteractiveUi)
     .Run();
+return;
 
 static IAnsiConsole CreateConsole(TextWriter writer, bool redirected)
 {

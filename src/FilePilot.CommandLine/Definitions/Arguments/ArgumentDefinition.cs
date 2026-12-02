@@ -19,6 +19,7 @@ public abstract class ArgumentDefinition<T> : IArgumentDefinition
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentNullException.ThrowIfNull(converter);
+
         Name = name;
         _converter = converter;
         IsRequired = isRequired;
@@ -31,8 +32,7 @@ public abstract class ArgumentDefinition<T> : IArgumentDefinition
         {
             return new ArgumentValue<T>(_converter(input));
         }
-        catch (Exception ex) when (ex is InvalidVirtualPathException ||
-                                   ex is InvalidFileNameException ||
+        catch (Exception ex) when (ex is InvalidVirtualPathException or InvalidFileNameException ||
                                    ex is FormatException ||
                                    ex is OverflowException)
         {

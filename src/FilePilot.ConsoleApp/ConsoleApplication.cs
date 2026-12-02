@@ -47,7 +47,7 @@ public sealed class ConsoleApplication
             if (_showInteractiveUi)
                 WritePrompt(session);
 
-            string? line = _input.ReadLine();
+            var line = _input.ReadLine();
             if (line is null)
                 break;
             if (string.IsNullOrWhiteSpace(line))

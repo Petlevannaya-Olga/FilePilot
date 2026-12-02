@@ -35,7 +35,9 @@ public static class DisplayTextEscaper
                     {
                         for (var i = 0; i < length; i++)
                         {
-                            result.Append($@"\u{(int)value[index + i]:X4}");
+                            result.Append(
+                                CultureInfo.InvariantCulture,
+                                $@"\u{(int)value[index + i]:X4}");
                         }
                     }
                     else

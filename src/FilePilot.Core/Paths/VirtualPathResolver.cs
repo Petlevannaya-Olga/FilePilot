@@ -50,8 +50,7 @@ public static class VirtualPathResolver
         return new PathResolution(target, requiredDirectories);
     }
 
-    private static void AddRequirement(
-        List<AbsoluteVirtualPath> directories, AbsoluteVirtualPath directory)
+    private static void AddRequirement(List<AbsoluteVirtualPath> directories, AbsoluteVirtualPath directory)
     {
         if (directories.Count == 0 || directories[^1] != directory)
             directories.Add(directory);
