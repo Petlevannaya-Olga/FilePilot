@@ -7,7 +7,7 @@ namespace FilePilot.CommandLine.Definitions;
 public sealed class CommandDefinitionBuilder
 {
     private readonly string[] _nameParts;
-    private readonly List<IArgumentDefinition> _arguments = new();
+    private readonly List<IArgumentDefinition> _arguments = [];
 
     private Func<ParsedArguments, IFileSystemCommand>? _factory;
 

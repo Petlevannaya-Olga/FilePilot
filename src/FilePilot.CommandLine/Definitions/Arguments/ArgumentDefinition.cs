@@ -1,4 +1,5 @@
 using FilePilot.CommandLine.Exceptions;
+using FilePilot.CommandLine.Parsing;
 using FilePilot.Core.Exceptions;
 
 namespace FilePilot.CommandLine.Definitions.Arguments;

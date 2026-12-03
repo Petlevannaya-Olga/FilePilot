@@ -1,6 +1,6 @@
 using FilePilot.CommandLine.Definitions;
 
-namespace FilePilot.CommandLine.Parsing;
+namespace FilePilot.CommandLine.Registration;
 
 public sealed class CommandRegistry
 {

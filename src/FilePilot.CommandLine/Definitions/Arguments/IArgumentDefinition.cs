@@ -1,3 +1,5 @@
+using FilePilot.CommandLine.Parsing;
+
 namespace FilePilot.CommandLine.Definitions.Arguments;
 
 public interface IArgumentDefinition

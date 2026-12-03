@@ -19,8 +19,7 @@ public sealed class LocalFileSystem : IFileSystemResource
         throw new NotImplementedException();
     }
 
-    public IEnumerable<FileSystemEntry> EnumerateEntries(
-        AbsoluteVirtualPath directory)
+    public IEnumerable<FileSystemEntry> EnumerateEntries(AbsoluteVirtualPath directory)
     {
         throw new NotImplementedException();
     }
