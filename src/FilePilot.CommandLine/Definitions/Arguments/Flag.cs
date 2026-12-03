@@ -6,12 +6,12 @@ public static class Flag
         string flag,
         Func<string, T> converter,
         string? name = null) =>
-        new(name ?? flag, flag, converter, required: true, defaultValue: default!);
+        new(name ?? flag, flag, converter);
 
     public static FlagArgument<T> Optional<T>(
         string flag,
         Func<string, T> converter,
         T defaultValue,
         string? name = null) =>
-        new(name ?? flag, flag, converter, required: false, defaultValue);
+        new(name ?? flag, flag, converter, defaultValue);
 }

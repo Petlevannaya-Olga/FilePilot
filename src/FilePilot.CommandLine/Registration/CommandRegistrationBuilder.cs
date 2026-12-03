@@ -8,7 +8,8 @@ namespace FilePilot.CommandLine.Registration;
 public sealed class CommandRegistrationBuilder
 {
     private readonly string[] _nameParts;
-    private readonly List<IArgumentDefinition> _arguments = [];
+    private readonly List<IArgumentDefinition> _positionals = [];
+    private readonly List<IFlagArgumentDefinition> _flags = [];
 
     public CommandRegistrationBuilder(string name)
     {
@@ -19,13 +20,32 @@ public sealed class CommandRegistrationBuilder
         ValidateNameParts(_nameParts);
     }
 
-    public CommandRegistrationBuilder Add<T>(ArgumentDefinition<T> argument)
+    public CommandRegistrationBuilder Add<T>(PositionalArgument<T> argument)
     {
         ArgumentNullException.ThrowIfNull(argument);
+        ValidateArgumentName(argument);
 
-        ValidateArgument(argument);
+        _positionals.Add(argument);
 
-        _arguments.Add(argument);
+        return this;
+    }
+
+    public CommandRegistrationBuilder Add<T>(FlagArgument<T> argument)
+    {
+        ArgumentNullException.ThrowIfNull(argument);
+        ValidateArgumentName(argument);
+
+        foreach (var existing in _flags)
+        {
+            if (string.Equals(existing.FlagName, argument.FlagName, StringComparison.Ordinal))
+            {
+                throw new ArgumentException(
+                    $"Флаг '{argument.FlagName}' уже добавлен.",
+                    nameof(argument));
+            }
+        }
+
+        _flags.Add(argument);
 
         return this;
     }
@@ -65,16 +85,10 @@ public sealed class CommandRegistrationBuilder
     {
         ArgumentNullException.ThrowIfNull(factory);
 
-        var positionalArguments = _arguments
-            .Where(argument => argument.FlagName is null);
-
-        var flagArguments = _arguments
-            .Where(argument => argument.FlagName is not null);
-
         var definition = new CommandDefinition(
             _nameParts,
-            positionalArguments,
-            flagArguments);
+            _positionals,
+            _flags);
 
         return new CommandRegistration(definition, factory);
     }
@@ -107,30 +121,19 @@ public sealed class CommandRegistrationBuilder
         }
     }
 
-    private void ValidateArgument(IArgumentDefinition argument)
+    private void ValidateArgumentName(IArgumentDefinition argument)
     {
-        foreach (var existing in _arguments)
-        {
-            if (string.Equals(
-                    existing.Name,
-                    argument.Name,
-                    StringComparison.Ordinal))
-            {
-                throw new ArgumentException(
-                    $"Аргумент '{argument.Name}' уже добавлен.",
-                    nameof(argument));
-            }
+        var positionalExists = _positionals.Exists(existing =>
+            string.Equals(existing.Name, argument.Name, StringComparison.Ordinal));
 
-            if (argument.FlagName is not null &&
-                string.Equals(
-                    existing.FlagName,
-                    argument.FlagName,
-                    StringComparison.Ordinal))
-            {
-                throw new ArgumentException(
-                    $"Флаг '{argument.FlagName}' уже добавлен.",
-                    nameof(argument));
-            }
+        var flagExists = _flags.Exists(existing =>
+            string.Equals(existing.Name, argument.Name, StringComparison.Ordinal));
+
+        if (positionalExists || flagExists)
+        {
+            throw new ArgumentException(
+                $"Аргумент '{argument.Name}' уже добавлен.",
+                nameof(argument));
         }
     }
 }

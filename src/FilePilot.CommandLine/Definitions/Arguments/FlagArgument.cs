@@ -1,16 +1,18 @@
+using FilePilot.CommandLine.Parsing;
+
 namespace FilePilot.CommandLine.Definitions.Arguments;
 
-public sealed class FlagArgument<T> : ArgumentDefinition<T>
+public sealed class FlagArgument<T> : ArgumentDefinition<T>, IFlagArgumentDefinition
 {
-    public override string FlagName { get; }
+    public string FlagName { get; }
+    public bool IsRequired => DefaultValue is null;
+    public IArgumentValue? DefaultValue { get; }
 
     internal FlagArgument(
         string name,
         string flag,
-        Func<string, T> converter,
-        bool required,
-        T defaultValue)
-        : base(name, converter, required, defaultValue)
+        Func<string, T> converter)
+        : base(name, converter)
     {
         ArgumentNullException.ThrowIfNull(flag);
 
@@ -20,5 +22,15 @@ public sealed class FlagArgument<T> : ArgumentDefinition<T>
         }
 
         FlagName = flag;
+    }
+
+    internal FlagArgument(
+        string name,
+        string flag,
+        Func<string, T> converter,
+        T defaultValue)
+        : this(name, flag, converter)
+    {
+        DefaultValue = new ArgumentValue<T>(defaultValue);
     }
 }
