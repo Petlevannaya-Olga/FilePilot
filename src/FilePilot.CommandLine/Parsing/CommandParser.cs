@@ -15,9 +15,9 @@ public sealed class CommandParser
 
     public ICommand Parse(string input)
     {
-        IReadOnlyList<Token> tokens = Tokenizer.Tokenize(input);
+        var tokens = Tokenizer.Tokenize(input);
         var (definition, consumed) = _registry.Resolve(tokens);
-        ParsedArguments arguments = ArgumentParser.Parse(definition, tokens, consumed);
+        var arguments = ArgumentParser.Parse(definition, tokens, consumed);
         return definition.Create(arguments);
     }
 }

@@ -13,8 +13,11 @@ public sealed class CommandDefinition
     public IReadOnlyDictionary<string, IArgumentDefinition> Flags { get; }
     private readonly Func<ParsedArguments, ICommand> _factory;
 
-    internal CommandDefinition(string[] nameParts, IEnumerable<IArgumentDefinition> positionals,
-        IEnumerable<IArgumentDefinition> flags, Func<ParsedArguments, ICommand> factory)
+    internal CommandDefinition(
+        string[] nameParts,
+        IEnumerable<IArgumentDefinition> positionals,
+        IEnumerable<IArgumentDefinition> flags,
+        Func<ParsedArguments, ICommand> factory)
     {
         NameParts = Array.AsReadOnly(nameParts);
         Name = string.Join(' ', NameParts);

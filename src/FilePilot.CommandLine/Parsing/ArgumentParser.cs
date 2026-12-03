@@ -25,7 +25,7 @@ public static class ArgumentParser
 
         for (var i = start; i < tokens.Count; i++)
         {
-            Token token = tokens[i];
+            var token = tokens[i];
 
             if (LooksLikeFlag(token))
             {
@@ -39,7 +39,7 @@ public static class ArgumentParser
                 throw new UnexpectedArgumentException($"Лишний аргумент '{token.Value}'.");
             }
 
-            IArgumentDefinition argument = definition.Positionals[positional];
+            var argument = definition.Positionals[positional];
             parsed.Add(argument, argument.Convert(token.Value));
             positional++;
         }
@@ -50,7 +50,7 @@ public static class ArgumentParser
             throw MissingArgument(definition.Positionals[positional]);
         }
 
-        foreach (IArgumentDefinition flag in definition.Flags.Values)
+        foreach (var flag in definition.Flags.Values)
         {
             if (parsed.Contains(flag))
                 continue;

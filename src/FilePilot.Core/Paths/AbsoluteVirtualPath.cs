@@ -54,7 +54,9 @@ public sealed record AbsoluteVirtualPath
             if (string.Equals(segment, "", StringComparison.Ordinal) ||
                 string.Equals(segment, ".", StringComparison.Ordinal) ||
                 string.Equals(segment, "..", StringComparison.Ordinal))
+            {
                 return false;
+            }
         }
 
         return true;

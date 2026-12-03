@@ -29,8 +29,7 @@ public static class VirtualPathResolver
             {
                 if (segments.Count == 0)
                 {
-                    throw new PathOutsideRootException(
-                        $"Путь '{path.Value}' выходит за корень подключения.");
+                    throw new PathOutsideRootException($"Путь '{path.Value}' выходит за корень подключения.");
                 }
 
                 AddRequirement(requiredDirectories, AbsoluteVirtualPath.FromNormalizedSegments(segments));

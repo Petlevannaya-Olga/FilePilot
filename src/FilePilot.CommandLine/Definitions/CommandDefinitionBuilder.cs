@@ -25,6 +25,7 @@ public sealed class CommandDefinitionBuilder
     public CommandDefinitionBuilder Add<T>(ArgumentDefinition<T> argument)
     {
         ArgumentNullException.ThrowIfNull(argument);
+        
         if (_arguments.Exists(a =>
             string.Equals(a.Name, argument.Name, StringComparison.Ordinal) ||
             (a.FlagName is not null &&

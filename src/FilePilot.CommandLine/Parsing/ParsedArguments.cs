@@ -17,6 +17,7 @@ public sealed class ParsedArguments
 
         if (!_values.TryGetValue(argument, out var value))
             throw new InvalidOperationException($"Аргумент '{argument.Name}' не принадлежит разобранной команде.");
+
         return ((ArgumentValue<T>)value).Value;
     }
 }
