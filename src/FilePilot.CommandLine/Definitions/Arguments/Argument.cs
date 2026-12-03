@@ -1,6 +1,4 @@
-using FilePilot.CommandLine.Definitions.Arguments;
-
-namespace FilePilot.CommandLine.Parsing;
+namespace FilePilot.CommandLine.Definitions.Arguments;
 
 public static class Argument
 {

@@ -21,7 +21,8 @@ public static class CompositionRoot
         StandardCommandDefinitions.Register(commands, fileSystems);
 
         var resolver = new CommandResolver(commands.Definitions);
-        var parser = new CommandParser(resolver);
+        var factory = new FileSystemCommandFactory(commands.Factories);
+        var parser = new CommandParser(resolver, factory);
         return new ConsoleApplication(parser, input, output, error, showInteractiveUi);
     }
 }

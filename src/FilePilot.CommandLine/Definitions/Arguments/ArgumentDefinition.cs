@@ -32,9 +32,10 @@ public abstract class ArgumentDefinition<T> : IArgumentDefinition
         {
             return new ArgumentValue<T>(_converter(input));
         }
-        catch (Exception ex) when (ex is InvalidVirtualPathException or InvalidFileNameException ||
-                                   ex is FormatException ||
-                                   ex is OverflowException)
+        catch (Exception ex) when (ex is InvalidVirtualPathException
+                                   or InvalidFileNameException
+                                   or FormatException
+                                   or OverflowException)
         {
             throw new InvalidArgumentException($"Некорректный аргумент '{Name}': {ex.Message}", ex);
         }

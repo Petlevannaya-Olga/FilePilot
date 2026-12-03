@@ -1,18 +1,27 @@
+using System.Collections.ObjectModel;
 using FilePilot.CommandLine.Definitions;
+using FilePilot.CommandLine.Parsing;
+using FilePilot.Core.Commands;
 
 namespace FilePilot.CommandLine.Registration;
 
 public sealed class CommandRegistry
 {
-    private readonly List<CommandDefinition> _definitions = new();
+    private readonly Dictionary<CommandDefinition, Func<ParsedArguments, IFileSystemCommand>> _factories = new();
 
-    public IReadOnlyCollection<CommandDefinition> Definitions => _definitions.AsReadOnly();
+    public IReadOnlyCollection<CommandDefinition> Definitions => _factories.Keys;
 
-    public void Register(CommandDefinition definition)
+    public IReadOnlyDictionary<CommandDefinition, Func<ParsedArguments, IFileSystemCommand>> Factories =>
+        new ReadOnlyDictionary<CommandDefinition, Func<ParsedArguments, IFileSystemCommand>>(_factories);
+
+    public void Register(
+        CommandDefinition definition,
+        Func<ParsedArguments, IFileSystemCommand> factory)
     {
         ArgumentNullException.ThrowIfNull(definition);
+        ArgumentNullException.ThrowIfNull(factory);
 
-        foreach (var existing in _definitions)
+        foreach (var existing in _factories.Keys)
         {
             if (string.Equals(existing.Name, definition.Name, StringComparison.Ordinal) ||
                 IsPrefix(existing.Name, definition.Name) ||
@@ -23,7 +32,7 @@ public sealed class CommandRegistry
             }
         }
 
-        _definitions.Add(definition);
+        _factories.Add(definition, factory);
     }
 
     private static bool IsPrefix(string prefix, string name)

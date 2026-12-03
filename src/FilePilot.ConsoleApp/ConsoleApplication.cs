@@ -2,7 +2,6 @@ using FilePilot.CommandLine.Parsing;
 using FilePilot.ConsoleApp.Presentation;
 using FilePilot.Core.Connections;
 using FilePilot.Core.Exceptions;
-using FilePilot.Core.Output;
 using Spectre.Console;
 
 namespace FilePilot.ConsoleApp;

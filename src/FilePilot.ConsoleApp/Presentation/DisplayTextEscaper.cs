@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace FilePilot.Core.Output;
+namespace FilePilot.ConsoleApp.Presentation;
 
 public static class DisplayTextEscaper
 {

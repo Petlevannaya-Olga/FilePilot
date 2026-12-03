@@ -1,6 +1,4 @@
 using FilePilot.CommandLine.Definitions.Arguments;
-using FilePilot.CommandLine.Parsing;
-using FilePilot.Core.Commands;
 
 namespace FilePilot.CommandLine.Definitions;
 
@@ -8,8 +6,6 @@ public sealed class CommandDefinitionBuilder
 {
     private readonly string[] _nameParts;
     private readonly List<IArgumentDefinition> _arguments = [];
-
-    private Func<ParsedArguments, IFileSystemCommand>? _factory;
 
     public CommandDefinitionBuilder(string name)
     {
@@ -20,7 +16,7 @@ public sealed class CommandDefinitionBuilder
         ValidateNameParts(_nameParts);
     }
 
-    public CommandDefinitionBuilder Add(IArgumentDefinition argument)
+    public CommandDefinitionBuilder Add<T>(ArgumentDefinition<T> argument)
     {
         ArgumentNullException.ThrowIfNull(argument);
 
@@ -31,22 +27,8 @@ public sealed class CommandDefinitionBuilder
         return this;
     }
 
-    public CommandDefinitionBuilder CreateWith(Func<ParsedArguments, IFileSystemCommand> factory)
-    {
-        ArgumentNullException.ThrowIfNull(factory);
-
-        _factory = factory;
-
-        return this;
-    }
-
     public CommandDefinition Build()
     {
-        if (_factory is null)
-        {
-            throw new InvalidOperationException("Не указана фабрика команды.");
-        }
-
         var positionalArguments = _arguments
             .Where(argument => argument.FlagName is null);
 
@@ -56,8 +38,7 @@ public sealed class CommandDefinitionBuilder
         return new CommandDefinition(
             _nameParts,
             positionalArguments,
-            flagArguments,
-            _factory);
+            flagArguments);
     }
 
     private static void ValidateNameParts(string[] nameParts)

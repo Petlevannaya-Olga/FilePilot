@@ -8,15 +8,18 @@ public static class ArgumentParser
 {
     public static ParsedArguments Parse(
         CommandDefinition definition,
-        IReadOnlyList<Token> tokens,
-        int start)
+        IReadOnlyList<Token> tokens)
     {
         ArgumentNullException.ThrowIfNull(definition);
         ArgumentNullException.ThrowIfNull(tokens);
 
-        if (start < 0 || start > tokens.Count)
+        var start = definition.NameParts.Count;
+
+        if (start > tokens.Count)
         {
-            throw new ArgumentOutOfRangeException(nameof(start));
+            throw new ArgumentException(
+                "Количество токенов меньше количества частей имени команды.",
+                nameof(tokens));
         }
 
         var parsed = new ParsedArguments();
