@@ -16,9 +16,7 @@ public sealed class FlagArgument<T> : ArgumentDefinition<T>
 
         if (flag.Length != 2 || flag[0] != '-' || !char.IsAsciiLetter(flag[1]))
         {
-            throw new ArgumentException(
-                "Флаг должен состоять из дефиса и одной латинской буквы.",
-                nameof(flag));
+            throw new ArgumentException("Флаг должен состоять из дефиса и одной латинской буквы.", nameof(flag));
         }
 
         FlagName = flag;

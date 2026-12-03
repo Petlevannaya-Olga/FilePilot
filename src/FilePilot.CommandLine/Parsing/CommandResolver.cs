@@ -1,4 +1,4 @@
-using FilePilot.CommandLine.Definitions;
+using FilePilot.CommandLine.Registration;
 using FilePilot.CommandLine.Exceptions;
 using FilePilot.CommandLine.Tokenization;
 
@@ -6,24 +6,24 @@ namespace FilePilot.CommandLine.Parsing;
 
 public sealed class CommandResolver
 {
-    private readonly CommandDefinition[] _definitions;
+    private readonly CommandRegistration[] _registrations;
 
-    public CommandResolver(IReadOnlyCollection<CommandDefinition> definitions)
+    public CommandResolver(IReadOnlyCollection<CommandRegistration> registrations)
     {
-        ArgumentNullException.ThrowIfNull(definitions);
-        _definitions = definitions.ToArray();
+        ArgumentNullException.ThrowIfNull(registrations);
+        _registrations = registrations.ToArray();
     }
 
-    internal CommandDefinition Resolve(IReadOnlyList<Token> tokens)
+    internal CommandRegistration Resolve(IReadOnlyList<Token> tokens)
     {
         if (tokens.Count == 0)
             throw new UnknownCommandException("Не указано имя команды.");
 
         var longestPrefix = 0;
 
-        foreach (var definition in _definitions)
+        foreach (var registration in _registrations)
         {
-            var nameParts = definition.NameParts;
+            var nameParts = registration.Definition.NameParts;
             var matched = 0;
 
             while (matched < nameParts.Count && matched < tokens.Count &&
@@ -34,7 +34,7 @@ public sealed class CommandResolver
             }
 
             if (matched == nameParts.Count)
-                return definition;
+                return registration;
 
             longestPrefix = Math.Max(longestPrefix, matched);
         }

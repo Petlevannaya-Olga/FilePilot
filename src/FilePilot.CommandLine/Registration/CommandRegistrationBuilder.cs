@@ -1,13 +1,16 @@
+using FilePilot.CommandLine.Definitions;
 using FilePilot.CommandLine.Definitions.Arguments;
+using FilePilot.CommandLine.Parsing;
+using FilePilot.Core.Commands;
 
-namespace FilePilot.CommandLine.Definitions;
+namespace FilePilot.CommandLine.Registration;
 
-public sealed class CommandDefinitionBuilder
+public sealed class CommandRegistrationBuilder
 {
     private readonly string[] _nameParts;
     private readonly List<IArgumentDefinition> _arguments = [];
 
-    public CommandDefinitionBuilder(string name)
+    public CommandRegistrationBuilder(string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
@@ -16,7 +19,7 @@ public sealed class CommandDefinitionBuilder
         ValidateNameParts(_nameParts);
     }
 
-    public CommandDefinitionBuilder Add<T>(ArgumentDefinition<T> argument)
+    public CommandRegistrationBuilder Add<T>(ArgumentDefinition<T> argument)
     {
         ArgumentNullException.ThrowIfNull(argument);
 
@@ -27,18 +30,53 @@ public sealed class CommandDefinitionBuilder
         return this;
     }
 
-    public CommandDefinition Build()
+    public CommandRegistrationBuilder Required<T>(
+        string name,
+        Func<string, T> converter,
+        out PositionalArgument<T> argument)
     {
+        argument = Argument.Required(name, converter);
+        return Add(argument);
+    }
+
+    public CommandRegistrationBuilder RequiredFlag<T>(
+        string flag,
+        Func<string, T> converter,
+        out FlagArgument<T> argument,
+        string? name = null)
+    {
+        argument = Flag.Required(flag, converter, name);
+        return Add(argument);
+    }
+
+    public CommandRegistrationBuilder OptionalFlag<T>(
+        string flag,
+        Func<string, T> converter,
+        T defaultValue,
+        out FlagArgument<T> argument,
+        string? name = null)
+    {
+        argument = Flag.Optional(flag, converter, defaultValue, name);
+        return Add(argument);
+    }
+
+    public CommandRegistration Build(
+        Func<ParsedArguments, IFileSystemCommand> factory)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+
         var positionalArguments = _arguments
             .Where(argument => argument.FlagName is null);
 
         var flagArguments = _arguments
             .Where(argument => argument.FlagName is not null);
 
-        return new CommandDefinition(
+        var definition = new CommandDefinition(
             _nameParts,
             positionalArguments,
             flagArguments);
+
+        return new CommandRegistration(definition, factory);
     }
 
     private static void ValidateNameParts(string[] nameParts)

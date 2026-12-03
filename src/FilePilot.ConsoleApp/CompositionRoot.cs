@@ -18,11 +18,10 @@ public static class CompositionRoot
         fileSystems.Register("local", new LocalFileSystemFactory());
 
         var commands = new CommandRegistry();
-        StandardCommandDefinitions.Register(commands, fileSystems);
+        StandardCommandRegistrations.Register(commands, fileSystems);
 
-        var resolver = new CommandResolver(commands.Definitions);
-        var factory = new FileSystemCommandFactory(commands.Factories);
-        var parser = new CommandParser(resolver, factory);
+        var resolver = new CommandResolver(commands.Registrations);
+        var parser = new CommandParser(resolver);
         return new ConsoleApplication(parser, input, output, error, showInteractiveUi);
     }
 }

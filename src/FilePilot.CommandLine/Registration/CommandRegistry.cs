@@ -1,38 +1,33 @@
-using System.Collections.ObjectModel;
-using FilePilot.CommandLine.Definitions;
-using FilePilot.CommandLine.Parsing;
-using FilePilot.Core.Commands;
-
 namespace FilePilot.CommandLine.Registration;
 
 public sealed class CommandRegistry
 {
-    private readonly Dictionary<CommandDefinition, Func<ParsedArguments, IFileSystemCommand>> _factories = new();
+    private readonly List<CommandRegistration> _registrations = [];
 
-    public IReadOnlyCollection<CommandDefinition> Definitions => _factories.Keys;
+    public IReadOnlyCollection<CommandRegistration> Registrations =>
+        _registrations.AsReadOnly();
 
-    public IReadOnlyDictionary<CommandDefinition, Func<ParsedArguments, IFileSystemCommand>> Factories =>
-        new ReadOnlyDictionary<CommandDefinition, Func<ParsedArguments, IFileSystemCommand>>(_factories);
-
-    public void Register(
-        CommandDefinition definition,
-        Func<ParsedArguments, IFileSystemCommand> factory)
+    public void Register(CommandRegistration registration)
     {
-        ArgumentNullException.ThrowIfNull(definition);
-        ArgumentNullException.ThrowIfNull(factory);
+        ArgumentNullException.ThrowIfNull(registration);
 
-        foreach (var existing in _factories.Keys)
+        var name = registration.Definition.Name;
+
+        foreach (var existing in _registrations)
         {
-            if (string.Equals(existing.Name, definition.Name, StringComparison.Ordinal) ||
-                IsPrefix(existing.Name, definition.Name) ||
-                IsPrefix(definition.Name, existing.Name))
+            var existingName = existing.Definition.Name;
+
+            if (string.Equals(existingName, name, StringComparison.Ordinal) ||
+                IsPrefix(existingName, name) ||
+                IsPrefix(name, existingName))
             {
                 throw new ArgumentException(
-                    $"Дублирующееся или неоднозначное имя '{definition.Name}'.", nameof(definition));
+                    $"Дублирующееся или неоднозначное имя '{name}'.",
+                    nameof(registration));
             }
         }
 
-        _factories.Add(definition, factory);
+        _registrations.Add(registration);
     }
 
     private static bool IsPrefix(string prefix, string name)

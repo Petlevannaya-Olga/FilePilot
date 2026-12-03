@@ -1,5 +1,5 @@
 using System.Globalization;
-using FilePilot.CommandLine.Definitions;
+using FilePilot.CommandLine.Registration;
 using FilePilot.CommandLine.Definitions.Arguments;
 using FilePilot.CommandLine.Exceptions;
 using FilePilot.CommandLine.Parsing;
@@ -21,11 +21,12 @@ public sealed class ArgumentValueTests
             return int.Parse(text, CultureInfo.InvariantCulture);
         });
         var recursive = Flag.Required("-r", bool.Parse);
-        var definition = new CommandDefinitionBuilder("test")
+        var definition = new CommandRegistrationBuilder("test")
             .Add(address)
             .Add(depth)
             .Add(recursive)
-            .Build();
+            .Build(_ => throw new InvalidOperationException("Создание команды не входит в этот тест."))
+            .Definition;
 
         var parsed = ArgumentParser.Parse(definition,
             Tokenizer.Tokenize("test C:/Work -d 3 -r true"));
@@ -48,10 +49,11 @@ public sealed class ArgumentValueTests
             return int.Parse(text, CultureInfo.InvariantCulture);
         }, 5);
         var mode = Flag.Optional<string?>("-m", text => text, null);
-        var definition = new CommandDefinitionBuilder("test")
+        var definition = new CommandRegistrationBuilder("test")
             .Add(depth)
             .Add(mode)
-            .Build();
+            .Build(_ => throw new InvalidOperationException("Создание команды не входит в этот тест."))
+            .Definition;
 
         var parsed = ArgumentParser.Parse(definition, Tokenizer.Tokenize("test"));
 
@@ -73,9 +75,10 @@ public sealed class ArgumentValueTests
     {
         var date = Argument.Required("Date", text =>
             DateOnly.ParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture));
-        var definition = new CommandDefinitionBuilder("test")
+        var definition = new CommandRegistrationBuilder("test")
             .Add(date)
-            .Build();
+            .Build(_ => throw new InvalidOperationException("Создание команды не входит в этот тест."))
+            .Definition;
 
         var parsed = ArgumentParser.Parse(definition,
             Tokenizer.Tokenize("test 2026-12-02"));
@@ -88,9 +91,10 @@ public sealed class ArgumentValueTests
     {
         var depth = Flag.Required("-d", text =>
             int.Parse(text, CultureInfo.InvariantCulture));
-        var definition = new CommandDefinitionBuilder("test")
+        var definition = new CommandRegistrationBuilder("test")
             .Add(depth)
-            .Build();
+            .Build(_ => throw new InvalidOperationException("Создание команды не входит в этот тест."))
+            .Definition;
 
         var exception = Assert.Throws<InvalidArgumentException>(() =>
             ArgumentParser.Parse(definition, Tokenizer.Tokenize("test -d wrong")));
@@ -103,9 +107,10 @@ public sealed class ArgumentValueTests
     {
         var address = Argument.Required("Address", text => text);
         var otherAddress = Argument.Required("Address", text => text);
-        var definition = new CommandDefinitionBuilder("test")
+        var definition = new CommandRegistrationBuilder("test")
             .Add(address)
-            .Build();
+            .Build(_ => throw new InvalidOperationException("Создание команды не входит в этот тест."))
+            .Definition;
 
         var parsed = ArgumentParser.Parse(definition,
             Tokenizer.Tokenize("test C:/Work"));
