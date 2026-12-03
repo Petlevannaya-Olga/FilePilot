@@ -13,8 +13,7 @@ public sealed class CommandParser
         ArgumentNullException.ThrowIfNull(resolver);
         _resolver = resolver;
 
-        _pipeline = new Pipeline<string, IReadOnlyList<Token>>(
-                Tokenizer.Tokenize)
+        _pipeline = new Pipeline<string, IReadOnlyList<Token>>(Tokenizer.Tokenize)
             .Then(ResolveCommand)
             .Then(ParseArguments)
             .Then(CreateCommand);

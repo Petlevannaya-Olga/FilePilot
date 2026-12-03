@@ -1,110 +1,154 @@
 using FilePilot.CommandLine.Definitions;
+using FilePilot.CommandLine.Definitions.Arguments;
 using FilePilot.CommandLine.Exceptions;
 using FilePilot.CommandLine.Tokenization;
 
 namespace FilePilot.CommandLine.Parsing;
 
-public static class ArgumentParser
+public sealed class ArgumentParser
 {
-    public static ParsedArguments Parse(
+    private readonly CommandDefinition _definition;
+    private readonly IReadOnlyList<Token> _tokens;
+    private readonly Dictionary<IArgumentDefinition, IArgumentValue> _values;
+
+    private int _positionalIndex;
+
+    private ArgumentParser(
         CommandDefinition definition,
         IReadOnlyList<Token> tokens)
     {
         ArgumentNullException.ThrowIfNull(definition);
         ArgumentNullException.ThrowIfNull(tokens);
 
-        var start = definition.NameParts.Count;
-
-        if (start > tokens.Count)
+        if (definition.NameParts.Count > tokens.Count)
         {
             throw new ArgumentException(
                 "Количество токенов меньше количества частей имени команды.",
                 nameof(tokens));
         }
 
-        var parsed = new ParsedArguments();
-        var positional = 0;
+        _definition = definition;
+        _tokens = tokens;
+        _values = new Dictionary<IArgumentDefinition, IArgumentValue>();
+    }
 
-        for (var i = start; i < tokens.Count; i++)
+    public static ParsedArguments Parse(
+        CommandDefinition definition,
+        IReadOnlyList<Token> tokens)
+    {
+        return new ArgumentParser(definition, tokens)
+            .ReadTokens()
+            .ValidatePositionals()
+            .CompleteFlags()
+            .Build();
+    }
+
+    private ArgumentParser ReadTokens()
+    {
+        for (var i = _definition.NameParts.Count; i < _tokens.Count; i++)
         {
-            var token = tokens[i];
+            var token = _tokens[i];
 
             if (LooksLikeFlag(token))
             {
-                ParseFlag(definition, tokens, parsed, i);
+                ParseFlag(i);
                 i++;
                 continue;
             }
 
-            if (positional == definition.Positionals.Count)
-            {
-                throw new UnexpectedArgumentException($"Лишний аргумент '{token.Value}'.");
-            }
-
-            var argument = definition.Positionals[positional];
-            parsed.Add(argument, argument.Convert(token.Value));
-            positional++;
+            ParsePositional(token);
         }
 
-        // Позиционные аргументы обязательны и заполняются строго по порядку.
-        if (positional < definition.Positionals.Count)
+        return this;
+    }
+
+    private void ParsePositional(Token token)
+    {
+        if (_positionalIndex == _definition.Positionals.Count)
         {
-            var argument = definition.Positionals[positional];
+            throw new UnexpectedArgumentException(
+                $"Лишний аргумент '{token.Value}'.");
+        }
+
+        var argument = _definition.Positionals[_positionalIndex];
+        _values.Add(argument, argument.Convert(token.Value));
+        _positionalIndex++;
+    }
+
+    private void ParseFlag(int index)
+    {
+        var token = _tokens[index];
+
+        if (!_definition.Flags.TryGetValue(token.Value, out var flag))
+        {
+            throw new UnknownFlagException(
+                $"Неизвестный флаг '{token.Value}' команды '{_definition.Name}'.");
+        }
+
+        if (_values.ContainsKey(flag))
+        {
+            throw new DuplicateFlagException(
+                $"Флаг '{token.Value}' указан повторно.");
+        }
+
+        if (index + 1 == _tokens.Count || LooksLikeFlag(_tokens[index + 1]))
+        {
+            throw new MissingArgumentException(
+                $"Не указано значение флага '{token.Value}'.");
+        }
+
+        var value = _tokens[index + 1].Value;
+        _values.Add(flag, flag.Convert(value));
+    }
+
+    private ArgumentParser ValidatePositionals()
+    {
+        // Позиционные аргументы обязательны и заполняются строго по порядку.
+        if (_positionalIndex < _definition.Positionals.Count)
+        {
+            var argument = _definition.Positionals[_positionalIndex];
 
             throw new MissingArgumentException(
                 $"Не указан обязательный аргумент '{argument.Name}'.");
         }
 
-        foreach (var flag in definition.Flags.Values)
+        return this;
+    }
+
+    private ArgumentParser CompleteFlags()
+    {
+        foreach (var flag in _definition.Flags.Values)
         {
-            if (parsed.Contains(flag))
+            if (_values.ContainsKey(flag))
                 continue;
 
             if (flag.IsRequired)
             {
-                throw new MissingArgumentException($"Не указан обязательный флаг '{flag.FlagName}'.");
+                throw new MissingArgumentException(
+                    $"Не указан обязательный флаг '{flag.FlagName}'.");
             }
 
-            var defaultValue = flag.DefaultValue ?? throw new InvalidOperationException($"Не задано значение по умолчанию для необязательного аргумента '{flag.Name}'.");
+            var defaultValue = flag.DefaultValue
+                ?? throw new InvalidOperationException(
+                    $"Не задано значение по умолчанию для необязательного аргумента '{flag.Name}'.");
 
-            parsed.Add(flag, defaultValue);
+            _values.Add(flag, defaultValue);
         }
 
-        return parsed;
+        return this;
     }
 
-    private static void ParseFlag(
-        CommandDefinition definition,
-        IReadOnlyList<Token> tokens,
-        ParsedArguments parsed,
-        int index)
+    private ParsedArguments Build()
     {
-        var token = tokens[index];
-
-        if (!definition.Flags.TryGetValue(token.Value, out var flag))
-        {
-            throw new UnknownFlagException(
-                $"Неизвестный флаг '{token.Value}' команды '{definition.Name}'.");
-        }
-
-        if (parsed.Contains(flag))
-        {
-            throw new DuplicateFlagException($"Флаг '{token.Value}' указан повторно.");
-        }
-
-        if (index + 1 == tokens.Count || LooksLikeFlag(tokens[index + 1]))
-        {
-            throw new MissingArgumentException($"Не указано значение флага '{token.Value}'.");
-        }
-
-        var value = tokens[index + 1].Value;
-        parsed.Add(flag, flag.Convert(value));
+        // Передаём словарь результату. После Build парсер больше не используется.
+        return new ParsedArguments(_values);
     }
 
     private static bool LooksLikeFlag(Token token)
     {
         var value = token.Value;
 
-        return !token.IsQuoted && value.Length >= 2 && value[0] == '-' && (char.IsAsciiLetter(value[1]) || value[1] == '-');
+        return !token.IsQuoted && value.Length >= 2 && value[0] == '-' &&
+               (char.IsAsciiLetter(value[1]) || value[1] == '-');
     }
 }

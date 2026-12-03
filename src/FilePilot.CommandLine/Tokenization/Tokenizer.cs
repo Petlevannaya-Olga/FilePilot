@@ -51,7 +51,7 @@ public static class Tokenizer
             index++;
         }
 
-        return new Token(input[start..index], false, start);
+        return new Token(input[start..index], IsQuoted: false, start);
     }
 
     private static Token ReadQuotedToken(string input, ref int index)
@@ -77,6 +77,6 @@ public static class Tokenizer
             throw new TokenizationException($"Ожидается разделитель после кавычек в позиции {index}.");
         }
 
-        return new Token(value, true, start);
+        return new Token(value, IsQuoted: true, start);
     }
 }

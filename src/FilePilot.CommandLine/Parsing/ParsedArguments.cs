@@ -4,22 +4,30 @@ namespace FilePilot.CommandLine.Parsing;
 
 public sealed class ParsedArguments
 {
-    private readonly Dictionary<IArgumentDefinition, IArgumentValue> _values = new();
+    private readonly Dictionary<IArgumentDefinition, IArgumentValue> _values;
 
-    internal ParsedArguments() { }
+    internal ParsedArguments(Dictionary<IArgumentDefinition, IArgumentValue> values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
 
-    internal bool Contains(IArgumentDefinition argument) => _values.ContainsKey(argument);
-    internal void Add(IArgumentDefinition argument, IArgumentValue value) => _values.Add(argument, value);
+        _values = values;
+    }
 
     public T Get<T>(ArgumentDefinition<T> argument)
     {
         ArgumentNullException.ThrowIfNull(argument);
 
         if (!_values.TryGetValue(argument, out var value))
-            throw new InvalidOperationException($"Аргумент '{argument.Name}' не принадлежит разобранной команде.");
+        {
+            throw new InvalidOperationException(
+                $"Аргумент '{argument.Name}' не принадлежит разобранной команде.");
+        }
 
         if (value is not ArgumentValue<T> typedValue)
-            throw new InvalidOperationException($"Значение аргумента '{argument.Name}' имеет некорректный тип.");
+        {
+            throw new InvalidOperationException(
+                $"Значение аргумента '{argument.Name}' имеет некорректный тип.");
+        }
 
         return typedValue.Value;
     }

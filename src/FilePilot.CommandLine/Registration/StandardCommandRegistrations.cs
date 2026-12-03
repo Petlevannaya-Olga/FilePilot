@@ -16,8 +16,7 @@ public static class StandardCommandRegistrations
         registry.Register(CreateConnect(fileSystems));
     }
 
-    private static CommandRegistration CreateConnect(
-        FileSystemFactoryRegistry fileSystems)
+    private static CommandRegistration CreateConnect(FileSystemFactoryRegistry fileSystems)
     {
         return new CommandRegistrationBuilder("connect")
             .Required("Address", ArgumentConverters.ToText, out var address)

@@ -10,8 +10,7 @@ internal sealed class Pipeline<TInput, TOutput>
         _execute = execute;
     }
 
-    public Pipeline<TInput, TNext> Then<TNext>(
-        Func<TOutput, TNext> next)
+    public Pipeline<TInput, TNext> Then<TNext>(Func<TOutput, TNext> next)
     {
         ArgumentNullException.ThrowIfNull(next);
 
