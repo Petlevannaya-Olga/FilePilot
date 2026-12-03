@@ -18,6 +18,9 @@ public sealed class ParsedArguments
         if (!_values.TryGetValue(argument, out var value))
             throw new InvalidOperationException($"Аргумент '{argument.Name}' не принадлежит разобранной команде.");
 
-        return ((ArgumentValue<T>)value).Value;
+        if (value is not ArgumentValue<T> typedValue)
+            throw new InvalidOperationException($"Значение аргумента '{argument.Name}' имеет некорректный тип.");
+
+        return typedValue.Value;
     }
 }

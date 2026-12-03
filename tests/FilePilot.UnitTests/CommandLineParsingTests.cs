@@ -21,7 +21,7 @@ public sealed class CommandLineParsingTests
         var registry = new CommandRegistry();
         var fileSystems = new FileSystemFactoryRegistry();
         StandardCommandDefinitions.Register(registry, fileSystems);
-        return new CommandParser(registry);
+        return new CommandParser(new CommandResolver(registry.Definitions));
     }
 
     [Theory]
@@ -109,7 +109,7 @@ public sealed class CommandLineParsingTests
         Assert.Throws<ArgumentException>(() => registry.Register(Define("tree")));
         Assert.Throws<ArgumentException>(() => registry.Register(Define("tree goto")));
         registry.Register(Define("tree list"));
-        var parser = new CommandParser(registry);
+        var parser = new CommandParser(new CommandResolver(registry.Definitions));
         Assert.IsType<TestCommand>(parser.Parse("tree goto"));
         Assert.IsType<TestCommand>(parser.Parse("tree list"));
         Assert.Throws<UnknownCommandException>(() => parser.Parse("tree"));
@@ -122,7 +122,7 @@ public sealed class CommandLineParsingTests
         var registry = new CommandRegistry();
         registry.Register(Define("tree"));
         Assert.Throws<ArgumentException>(() => registry.Register(Define("tree goto")));
-        Assert.IsType<TestCommand>(new CommandParser(registry).Parse("tree"));
+        Assert.IsType<TestCommand>(new CommandParser(new CommandResolver(registry.Definitions)).Parse("tree"));
     }
 
     [Fact]
@@ -131,7 +131,7 @@ public sealed class CommandLineParsingTests
         var registry = new CommandRegistry();
         registry.Register(Define("tree"));
         registry.Register(Define("trees goto"));
-        var parser = new CommandParser(registry);
+        var parser = new CommandParser(new CommandResolver(registry.Definitions));
 
         Assert.IsType<TestCommand>(parser.Parse("tree"));
         Assert.IsType<TestCommand>(parser.Parse("trees goto"));
@@ -146,7 +146,7 @@ public sealed class CommandLineParsingTests
         var factories = new FileSystemFactoryRegistry();
         factories.Register("local", new UnexpectedCallFactory());
         StandardCommandDefinitions.Register(registry, factories);
-        var parser = new CommandParser(registry);
+        var parser = new CommandParser(new CommandResolver(registry.Definitions));
         using var session = new FileSystemSession();
 
         var command = parser.Parse($"connect \"{address}\"");
@@ -165,7 +165,7 @@ public sealed class CommandLineParsingTests
         var factories = new FileSystemFactoryRegistry();
         factories.Register("local", new UnexpectedCallFactory());
         StandardCommandDefinitions.Register(registry, factories);
-        var parser = new CommandParser(registry);
+        var parser = new CommandParser(new CommandResolver(registry.Definitions));
         using var session = new FileSystemSession();
 
         var command = Assert.IsType<ConnectCommand>(

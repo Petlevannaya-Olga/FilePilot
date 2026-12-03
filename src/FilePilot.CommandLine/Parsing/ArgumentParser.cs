@@ -58,7 +58,11 @@ public static class ArgumentParser
             if (flag.IsRequired)
                 throw MissingArgument(flag);
 
-            parsed.Add(flag, flag.DefaultValue);
+            var defaultValue = flag.DefaultValue
+                ?? throw new InvalidOperationException(
+                    $"Не задано значение по умолчанию для необязательного аргумента '{flag.Name}'.");
+
+            parsed.Add(flag, defaultValue);
         }
 
         return parsed;

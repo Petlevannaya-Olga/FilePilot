@@ -8,7 +8,7 @@ public interface IArgumentDefinition
 
     bool IsRequired { get; }
 
-    IArgumentValue DefaultValue { get; }
+    IArgumentValue? DefaultValue { get; }
 
     IArgumentValue Convert(string input);
 }

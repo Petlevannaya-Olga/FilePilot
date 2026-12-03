@@ -5,19 +5,19 @@ namespace FilePilot.CommandLine.Parsing;
 
 public sealed class CommandParser
 {
-    private readonly CommandRegistry _registry;
+    private readonly CommandResolver _resolver;
 
-    public CommandParser(CommandRegistry registry)
+    public CommandParser(CommandResolver resolver)
     {
-        ArgumentNullException.ThrowIfNull(registry);
-        _registry = registry;
+        ArgumentNullException.ThrowIfNull(resolver);
+        _resolver = resolver;
     }
 
     public ICommand Parse(string input)
     {
         var tokens = Tokenizer.Tokenize(input);
-        var (definition, consumed) = _registry.Resolve(tokens);
-        var arguments = ArgumentParser.Parse(definition, tokens, consumed);
-        return definition.Create(arguments);
+        var resolution = _resolver.Resolve(tokens);
+        var arguments = ArgumentParser.Parse(resolution.Definition, tokens, resolution.Consumed);
+        return resolution.Definition.Create(arguments);
     }
 }

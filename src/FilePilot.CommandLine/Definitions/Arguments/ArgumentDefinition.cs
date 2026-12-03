@@ -6,12 +6,11 @@ namespace FilePilot.CommandLine.Definitions.Arguments;
 public abstract class ArgumentDefinition<T> : IArgumentDefinition
 {
     private readonly Func<string, T> _converter;
-    private readonly ArgumentValue<T> _defaultValue;
 
     public string Name { get; }
     public abstract string? FlagName { get; }
     public bool IsRequired { get; }
-    IArgumentValue IArgumentDefinition.DefaultValue => _defaultValue;
+    public IArgumentValue? DefaultValue { get; }
 
     private protected ArgumentDefinition(
         string name, Func<string, T> converter,
@@ -23,10 +22,10 @@ public abstract class ArgumentDefinition<T> : IArgumentDefinition
         Name = name;
         _converter = converter;
         IsRequired = isRequired;
-        _defaultValue = new ArgumentValue<T>(defaultValue);
+        DefaultValue = isRequired ? null : new ArgumentValue<T>(defaultValue);
     }
 
-    IArgumentValue IArgumentDefinition.Convert(string input)
+    public IArgumentValue Convert(string input)
     {
         try
         {
