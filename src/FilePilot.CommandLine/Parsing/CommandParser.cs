@@ -16,8 +16,8 @@ public sealed class CommandParser
     public IFileSystemCommand Parse(string input)
     {
         var tokens = Tokenizer.Tokenize(input);
-        var resolution = _resolver.Resolve(tokens);
-        var arguments = ArgumentParser.Parse(resolution.Definition, tokens, resolution.TokenCount);
-        return resolution.Definition.Create(arguments);
+        var definition = _resolver.Resolve(tokens);
+        var arguments = ArgumentParser.Parse(definition, tokens, definition.NameParts.Count);
+        return definition.Create(arguments);
     }
 }

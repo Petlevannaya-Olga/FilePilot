@@ -14,7 +14,7 @@ public sealed class CommandResolver
         _definitions = definitions.ToArray();
     }
 
-    internal CommandResolution Resolve(IReadOnlyList<Token> tokens)
+    internal CommandDefinition Resolve(IReadOnlyList<Token> tokens)
     {
         if (tokens.Count == 0)
             throw new UnknownCommandException("Не указано имя команды.");
@@ -34,7 +34,7 @@ public sealed class CommandResolver
             }
 
             if (matched == nameParts.Count)
-                return new CommandResolution(definition, matched);
+                return definition;
 
             longestPrefix = Math.Max(longestPrefix, matched);
         }
