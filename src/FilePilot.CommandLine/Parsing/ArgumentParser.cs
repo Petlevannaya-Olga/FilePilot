@@ -1,5 +1,4 @@
 using FilePilot.CommandLine.Definitions;
-using FilePilot.CommandLine.Definitions.Arguments;
 using FilePilot.CommandLine.Exceptions;
 using FilePilot.CommandLine.Tokenization;
 
@@ -47,7 +46,10 @@ public static class ArgumentParser
         // Позиционные аргументы обязательны и заполняются строго по порядку.
         if (positional < definition.Positionals.Count)
         {
-            throw MissingArgument(definition.Positionals[positional]);
+            var argument = definition.Positionals[positional];
+
+            throw new MissingArgumentException(
+                $"Не указан обязательный аргумент '{argument.Name}'.");
         }
 
         foreach (var flag in definition.Flags.Values)
@@ -56,11 +58,11 @@ public static class ArgumentParser
                 continue;
 
             if (flag.IsRequired)
-                throw MissingArgument(flag);
+            {
+                throw new MissingArgumentException($"Не указан обязательный флаг '{flag.FlagName}'.");
+            }
 
-            var defaultValue = flag.DefaultValue
-                ?? throw new InvalidOperationException(
-                    $"Не задано значение по умолчанию для необязательного аргумента '{flag.Name}'.");
+            var defaultValue = flag.DefaultValue ?? throw new InvalidOperationException($"Не задано значение по умолчанию для необязательного аргумента '{flag.Name}'.");
 
             parsed.Add(flag, defaultValue);
         }
@@ -96,17 +98,10 @@ public static class ArgumentParser
         parsed.Add(flag, flag.Convert(value));
     }
 
-    private static MissingArgumentException MissingArgument(IArgumentDefinition argument)
-    {
-        return new MissingArgumentException(
-            $"Не указан обязательный аргумент '{argument.FlagName ?? argument.Name}'.");
-    }
-
     private static bool LooksLikeFlag(Token token)
     {
         var value = token.Value;
 
-        return !token.IsQuoted && value.Length >= 2 && value[0] == '-' &&
-               (char.IsAsciiLetter(value[1]) || value[1] == '-');
+        return !token.IsQuoted && value.Length >= 2 && value[0] == '-' && (char.IsAsciiLetter(value[1]) || value[1] == '-');
     }
 }

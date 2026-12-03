@@ -33,7 +33,7 @@ public sealed class CommandLineParsingTests
     public void Parse_Connect_CreatesCommandWithoutExecuting(
         string input, string address, string mode)
     {
-        var command = Assert.IsType<ConnectCommand>(CreateParser().Parse(input));
+        var command = Assert.IsType<ConnectFileSystemCommand>(CreateParser().Parse(input));
         Assert.Equal(address, command.Address);
         Assert.Equal(mode, command.Mode);
     }
@@ -82,7 +82,7 @@ public sealed class CommandLineParsingTests
     [InlineData("connect \"C:/work\\u0041\"", "C:/work\\u0041")]
     public void Parse_QuotedAddress_PreservesText(string input, string expected)
     {
-        var command = Assert.IsType<ConnectCommand>(CreateParser().Parse(input));
+        var command = Assert.IsType<ConnectFileSystemCommand>(CreateParser().Parse(input));
         Assert.Equal(expected, command.Address);
     }
 
@@ -110,8 +110,8 @@ public sealed class CommandLineParsingTests
         Assert.Throws<ArgumentException>(() => registry.Register(Define("tree goto")));
         registry.Register(Define("tree list"));
         var parser = new CommandParser(new CommandResolver(registry.Definitions));
-        Assert.IsType<TestCommand>(parser.Parse("tree goto"));
-        Assert.IsType<TestCommand>(parser.Parse("tree list"));
+        Assert.IsType<TestFileSystemCommand>(parser.Parse("tree goto"));
+        Assert.IsType<TestFileSystemCommand>(parser.Parse("tree list"));
         Assert.Throws<UnknownCommandException>(() => parser.Parse("tree"));
         Assert.Throws<UnknownCommandException>(() => parser.Parse("tree \"goto\""));
     }
@@ -122,7 +122,7 @@ public sealed class CommandLineParsingTests
         var registry = new CommandRegistry();
         registry.Register(Define("tree"));
         Assert.Throws<ArgumentException>(() => registry.Register(Define("tree goto")));
-        Assert.IsType<TestCommand>(new CommandParser(new CommandResolver(registry.Definitions)).Parse("tree"));
+        Assert.IsType<TestFileSystemCommand>(new CommandParser(new CommandResolver(registry.Definitions)).Parse("tree"));
     }
 
     [Fact]
@@ -133,8 +133,8 @@ public sealed class CommandLineParsingTests
         registry.Register(Define("trees goto"));
         var parser = new CommandParser(new CommandResolver(registry.Definitions));
 
-        Assert.IsType<TestCommand>(parser.Parse("tree"));
-        Assert.IsType<TestCommand>(parser.Parse("trees goto"));
+        Assert.IsType<TestFileSystemCommand>(parser.Parse("tree"));
+        Assert.IsType<TestFileSystemCommand>(parser.Parse("trees goto"));
     }
 
     [Theory]
@@ -168,7 +168,7 @@ public sealed class CommandLineParsingTests
         var parser = new CommandParser(new CommandResolver(registry.Definitions));
         using var session = new FileSystemSession();
 
-        var command = Assert.IsType<ConnectCommand>(
+        var command = Assert.IsType<ConnectFileSystemCommand>(
             parser.Parse($"connect C:/Work -m \"{mode}\""));
         Assert.Equal(mode, command.Mode);
 
@@ -194,9 +194,9 @@ public sealed class CommandLineParsingTests
     }
 
     private static CommandDefinition Define(string name)
-        => new CommandDefinitionBuilder(name).CreateWith(_ => new TestCommand()).Build();
+        => new CommandDefinitionBuilder(name).CreateWith(_ => new TestFileSystemCommand()).Build();
 
-    private sealed class TestCommand : ICommand
+    private sealed class TestFileSystemCommand : IFileSystemCommand
     {
         public void Execute(FileSystemSession session) { }
     }

@@ -13,11 +13,11 @@ public sealed class CommandParser
         _resolver = resolver;
     }
 
-    public ICommand Parse(string input)
+    public IFileSystemCommand Parse(string input)
     {
         var tokens = Tokenizer.Tokenize(input);
         var resolution = _resolver.Resolve(tokens);
-        var arguments = ArgumentParser.Parse(resolution.Definition, tokens, resolution.Consumed);
+        var arguments = ArgumentParser.Parse(resolution.Definition, tokens, resolution.TokenCount);
         return resolution.Definition.Create(arguments);
     }
 }

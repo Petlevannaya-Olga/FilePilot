@@ -11,13 +11,13 @@ public sealed class CommandDefinition
     public IReadOnlyList<string> NameParts { get; }
     public IReadOnlyList<IArgumentDefinition> Positionals { get; }
     public IReadOnlyDictionary<string, IArgumentDefinition> Flags { get; }
-    private readonly Func<ParsedArguments, ICommand> _factory;
+    private readonly Func<ParsedArguments, IFileSystemCommand> _factory;
 
     internal CommandDefinition(
         string[] nameParts,
         IEnumerable<IArgumentDefinition> positionals,
         IEnumerable<IArgumentDefinition> flags,
-        Func<ParsedArguments, ICommand> factory)
+        Func<ParsedArguments, IFileSystemCommand> factory)
     {
         NameParts = Array.AsReadOnly(nameParts);
         Name = string.Join(' ', NameParts);
@@ -26,6 +26,6 @@ public sealed class CommandDefinition
         _factory = factory;
     }
 
-    internal ICommand Create(ParsedArguments arguments) =>
+    internal IFileSystemCommand Create(ParsedArguments arguments) =>
         _factory(arguments) ?? throw new InvalidOperationException($"Фабрика '{Name}' вернула null.");
 }

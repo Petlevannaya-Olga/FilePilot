@@ -2,7 +2,7 @@ using FilePilot.Core.Connections;
 
 namespace FilePilot.Core.Commands.Connection;
 
-public sealed class ConnectCommand : ICommand
+public sealed class ConnectFileSystemCommand : IFileSystemCommand
 {
     private readonly FileSystemFactoryRegistry _factories;
 
@@ -10,7 +10,7 @@ public sealed class ConnectCommand : ICommand
 
     public string Mode { get; }
 
-    public ConnectCommand(
+    public ConnectFileSystemCommand(
         string address,
         string mode,
         FileSystemFactoryRegistry factories)

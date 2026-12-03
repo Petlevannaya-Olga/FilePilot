@@ -59,7 +59,6 @@ public static class Tokenizer
         var start = index;
         index++;
 
-        // Обратная косая черта — обычный символ. Escape-последовательностей нет.
         while (index < input.Length && input[index] != '"')
         {
             index++;

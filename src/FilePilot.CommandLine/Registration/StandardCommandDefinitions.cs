@@ -23,8 +23,7 @@ public static class StandardCommandDefinitions
             new CommandDefinitionBuilder("connect")
                 .Add(address)
                 .Add(mode)
-                .CreateWith(args => new ConnectCommand(
-                    args.Get(address), args.Get(mode), fileSystems))
+                .CreateWith(args => new ConnectFileSystemCommand(args.Get(address), args.Get(mode), fileSystems))
                 .Build());
     }
 }

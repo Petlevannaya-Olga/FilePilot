@@ -9,7 +9,7 @@ public sealed class CommandDefinitionBuilder
     private readonly string[] _nameParts;
     private readonly List<IArgumentDefinition> _arguments = new();
 
-    private Func<ParsedArguments, ICommand>? _factory;
+    private Func<ParsedArguments, IFileSystemCommand>? _factory;
 
     public CommandDefinitionBuilder(string name)
     {
@@ -31,7 +31,7 @@ public sealed class CommandDefinitionBuilder
         return this;
     }
 
-    public CommandDefinitionBuilder CreateWith(Func<ParsedArguments, ICommand> factory)
+    public CommandDefinitionBuilder CreateWith(Func<ParsedArguments, IFileSystemCommand> factory)
     {
         ArgumentNullException.ThrowIfNull(factory);
 
