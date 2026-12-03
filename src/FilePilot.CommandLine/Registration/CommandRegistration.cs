@@ -25,7 +25,6 @@ public sealed class CommandRegistration
     {
         ArgumentNullException.ThrowIfNull(arguments);
 
-        return _factory(arguments) ?? throw new InvalidOperationException(
-            $"Фабрика '{Definition.Name}' вернула null.");
+        return _factory(arguments) ?? throw new InvalidOperationException($"Фабрика '{Definition.Name}' вернула null.");
     }
 }
