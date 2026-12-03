@@ -50,13 +50,28 @@ public sealed class CommandRegistrationBuilder
         return this;
     }
 
+    public CommandRegistrationBuilder Required(
+        string name,
+        out PositionalArgument<string> argument)
+    {
+        return Required(name, static value => value, out argument);
+    }
+
     public CommandRegistrationBuilder Required<T>(
         string name,
         Func<string, T> converter,
         out PositionalArgument<T> argument)
     {
-        argument = Argument.Required(name, converter);
+        argument = new PositionalArgument<T>(name, converter);
         return Add(argument);
+    }
+
+    public CommandRegistrationBuilder RequiredFlag(
+        string flag,
+        out FlagArgument<string> argument,
+        string? name = null)
+    {
+        return RequiredFlag(flag, static value => value, out argument, name);
     }
 
     public CommandRegistrationBuilder RequiredFlag<T>(
@@ -65,8 +80,17 @@ public sealed class CommandRegistrationBuilder
         out FlagArgument<T> argument,
         string? name = null)
     {
-        argument = Flag.Required(flag, converter, name);
+        argument = new FlagArgument<T>(name ?? flag, flag, converter);
         return Add(argument);
+    }
+
+    public CommandRegistrationBuilder OptionalFlag(
+        string flag,
+        string defaultValue,
+        out FlagArgument<string> argument,
+        string? name = null)
+    {
+        return OptionalFlag(flag, static value => value, defaultValue, out argument, name);
     }
 
     public CommandRegistrationBuilder OptionalFlag<T>(
@@ -76,7 +100,7 @@ public sealed class CommandRegistrationBuilder
         out FlagArgument<T> argument,
         string? name = null)
     {
-        argument = Flag.Optional(flag, converter, defaultValue, name);
+        argument = new FlagArgument<T>(name ?? flag, flag, converter, defaultValue);
         return Add(argument);
     }
 

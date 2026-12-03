@@ -1,6 +1,5 @@
 using System.Globalization;
 using FilePilot.CommandLine.Registration;
-using FilePilot.CommandLine.Definitions.Arguments;
 using FilePilot.CommandLine.Exceptions;
 using FilePilot.CommandLine.Parsing;
 using FilePilot.CommandLine.Tokenization;
@@ -14,17 +13,14 @@ public sealed class ArgumentValueTests
     public void Parse_PreservesDifferentValueTypes_AndConvertsOnlyOnce()
     {
         var calls = 0;
-        var address = Argument.Required("Address", text => text);
-        var depth = Flag.Required("-d", text =>
-        {
-            calls++;
-            return int.Parse(text, CultureInfo.InvariantCulture);
-        });
-        var recursive = Flag.Required("-r", bool.Parse);
         var definition = new CommandRegistrationBuilder("test")
-            .Add(address)
-            .Add(depth)
-            .Add(recursive)
+            .Required("Address", out var address)
+            .RequiredFlag("-d", text =>
+            {
+                calls++;
+                return int.Parse(text, CultureInfo.InvariantCulture);
+            }, out var depth)
+            .RequiredFlag("-r", bool.Parse, out var recursive)
             .Build(_ => throw new InvalidOperationException("Создание команды не входит в этот тест."))
             .Definition;
 
@@ -43,15 +39,13 @@ public sealed class ArgumentValueTests
     public void Parse_UsesTypedDefaults_IncludingNull_WithoutConversion()
     {
         var calls = 0;
-        var depth = Flag.Optional("-d", text =>
-        {
-            calls++;
-            return int.Parse(text, CultureInfo.InvariantCulture);
-        }, 5);
-        var mode = Flag.Optional<string?>("-m", text => text, null);
         var definition = new CommandRegistrationBuilder("test")
-            .Add(depth)
-            .Add(mode)
+            .OptionalFlag("-d", text =>
+            {
+                calls++;
+                return int.Parse(text, CultureInfo.InvariantCulture);
+            }, 5, out var depth)
+            .OptionalFlag<string?>("-m", text => text, null, out var mode)
             .Build(_ => throw new InvalidOperationException("Создание команды не входит в этот тест."))
             .Definition;
 
@@ -73,10 +67,9 @@ public sealed class ArgumentValueTests
     [Fact]
     public void Parse_PreservesCustomValueType()
     {
-        var date = Argument.Required("Date", text =>
-            DateOnly.ParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture));
         var definition = new CommandRegistrationBuilder("test")
-            .Add(date)
+            .Required("Date", text =>
+                DateOnly.ParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture), out var date)
             .Build(_ => throw new InvalidOperationException("Создание команды не входит в этот тест."))
             .Definition;
 
@@ -89,10 +82,9 @@ public sealed class ArgumentValueTests
     [Fact]
     public void Parse_RejectsInvalidValueBeforeGet()
     {
-        var depth = Flag.Required("-d", text =>
-            int.Parse(text, CultureInfo.InvariantCulture));
         var definition = new CommandRegistrationBuilder("test")
-            .Add(depth)
+            .RequiredFlag("-d", text =>
+                int.Parse(text, CultureInfo.InvariantCulture), out _)
             .Build(_ => throw new InvalidOperationException("Создание команды не входит в этот тест."))
             .Definition;
 
@@ -105,15 +97,16 @@ public sealed class ArgumentValueTests
     [Fact]
     public void Get_RejectsDefinitionFromAnotherCommand()
     {
-        var address = Argument.Required("Address", text => text);
-        var otherAddress = Argument.Required("Address", text => text);
         var definition = new CommandRegistrationBuilder("test")
-            .Add(address)
+            .Required("Address", out var address)
             .Build(_ => throw new InvalidOperationException("Создание команды не входит в этот тест."))
             .Definition;
 
         var parsed = ArgumentParser.Parse(definition,
             Tokenizer.Tokenize("test C:/Work"));
+
+        new CommandRegistrationBuilder("other")
+            .Required("Address", out var otherAddress);
 
         Assert.Throws<InvalidOperationException>(() => parsed.Get(otherAddress));
     }
