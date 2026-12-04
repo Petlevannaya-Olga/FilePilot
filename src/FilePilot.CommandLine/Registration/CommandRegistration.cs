@@ -29,12 +29,12 @@ public sealed class CommandRegistration
     {
         var nameParts = ParseName(name);
         var normalizedName = string.Join(' ', nameParts);
-        var parse = ArgumentParser.Prepare(normalizedName, nameParts.Length, arguments);
+        var parser = ArgumentParser.Prepare(normalizedName, nameParts.Length, arguments);
 
-        return new CommandRegistration(normalizedName, nameParts, tokens => creator(parse(tokens)));
+        return new CommandRegistration(normalizedName, nameParts, tokens => creator(parser.Parse(tokens)));
     }
 
-    internal int MatchPrefix(IReadOnlyList<Token> tokens)
+    internal int CountMatchingNameParts(IReadOnlyList<Token> tokens)
     {
         var matched = 0;
 
@@ -46,6 +46,19 @@ public sealed class CommandRegistration
         }
 
         return matched;
+    }
+
+    internal bool ConflictsWith(CommandRegistration other)
+    {
+        return string.Equals(Name, other.Name, StringComparison.Ordinal) ||
+               IsPrefix(Name, other.Name) || IsPrefix(other.Name, Name);
+    }
+
+    private static bool IsPrefix(string prefix, string name)
+    {
+        return name.Length > prefix.Length &&
+               name.StartsWith(prefix, StringComparison.Ordinal) &&
+               name[prefix.Length] == ' ';
     }
 
     internal IFileSystemCommand Create(IReadOnlyList<Token> tokens)

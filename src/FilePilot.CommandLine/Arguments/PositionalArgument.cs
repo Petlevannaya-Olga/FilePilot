@@ -9,7 +9,7 @@ public sealed class PositionalArgument<T> : Argument<T>
     {
     }
 
-    internal override void Prepare(ArgumentLayout layout, int index)
+    internal override void Configure(ArgumentParser.Layout layout, int index)
     {
         layout.AddPositional(index, Name);
     }

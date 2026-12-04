@@ -17,6 +17,7 @@ public sealed class CommandResolver
     public static CommandResolver Create(params CommandRegistration[] registrations)
     {
         ArgumentNullException.ThrowIfNull(registrations);
+
         var groups = new Dictionary<string, List<CommandRegistration>>(StringComparer.Ordinal);
 
         foreach (var registration in registrations)
@@ -31,8 +32,7 @@ public sealed class CommandResolver
 
             foreach (var existing in group)
             {
-                if (string.Equals(existing.Name, registration.Name, StringComparison.Ordinal) ||
-                    IsPrefix(existing.Name, registration.Name) || IsPrefix(registration.Name, existing.Name))
+                if (existing.ConflictsWith(registration))
                 {
                     throw new ArgumentException(
                         $"Дублирующееся или неоднозначное имя '{registration.Name}'.", nameof(registrations));
@@ -57,7 +57,7 @@ public sealed class CommandResolver
         {
             foreach (var registration in group)
             {
-                var matched = registration.MatchPrefix(tokens);
+                var matched = registration.CountMatchingNameParts(tokens);
 
                 if (matched == registration.NamePartCount)
                     return registration;
@@ -75,12 +75,5 @@ public sealed class CommandResolver
         var name = string.Join(' ', tokens.Take(Math.Min(longestPrefix + 1, tokens.Count))
             .Select(token => token.Value));
         throw new UnknownCommandException($"Неизвестная или неполная команда: '{name}'.");
-    }
-
-    private static bool IsPrefix(string prefix, string name)
-    {
-        return name.Length > prefix.Length &&
-               name.StartsWith(prefix, StringComparison.Ordinal) &&
-               name[prefix.Length] == ' ';
     }
 }

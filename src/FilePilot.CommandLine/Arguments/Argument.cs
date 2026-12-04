@@ -14,7 +14,7 @@ public abstract class Argument
         Name = name;
     }
 
-    internal abstract void Prepare(ArgumentLayout layout, int index);
+    internal abstract void Configure(ArgumentParser.Layout layout, int index);
 
     public static PositionalArgument<string> Required(string name) =>
         Required(name, static value => value);

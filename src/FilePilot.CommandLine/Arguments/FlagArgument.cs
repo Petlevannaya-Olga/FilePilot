@@ -32,7 +32,7 @@ public sealed class FlagArgument<T> : Argument<T>
         IsRequired = isRequired;
     }
 
-    internal override void Prepare(ArgumentLayout layout, int index)
+    internal override void Configure(ArgumentParser.Layout layout, int index)
     {
         layout.AddFlag(index, FlagName, IsRequired);
     }

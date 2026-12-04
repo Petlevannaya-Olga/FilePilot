@@ -22,7 +22,7 @@ public sealed class CommandRegistrationBuilder
     public CommandRegistrationBuilder<Func<T, IFileSystemCommand>> WithArguments<T>(Argument<T> argument)
     {
         ArgumentNullException.ThrowIfNull(argument);
-        return CreateBuilder<Func<T, IFileSystemCommand>>(
+        return Bind<Func<T, IFileSystemCommand>>(
             [argument], (creator, values) => creator(argument.Read(values[0])));
     }
 
@@ -31,7 +31,7 @@ public sealed class CommandRegistrationBuilder
     {
         ArgumentNullException.ThrowIfNull(first);
         ArgumentNullException.ThrowIfNull(second);
-        return CreateBuilder<Func<T1, T2, IFileSystemCommand>>(
+        return Bind<Func<T1, T2, IFileSystemCommand>>(
             [first, second], (creator, values) => creator(first.Read(values[0]), second.Read(values[1])));
     }
 
@@ -41,12 +41,12 @@ public sealed class CommandRegistrationBuilder
         ArgumentNullException.ThrowIfNull(first);
         ArgumentNullException.ThrowIfNull(second);
         ArgumentNullException.ThrowIfNull(third);
-        return CreateBuilder<Func<T1, T2, T3, IFileSystemCommand>>(
+        return Bind<Func<T1, T2, T3, IFileSystemCommand>>(
             [first, second, third], (creator, values) => creator(
                 first.Read(values[0]), second.Read(values[1]), third.Read(values[2])));
     }
 
-    private CommandRegistrationBuilder<TCreator> CreateBuilder<TCreator>(
+    private CommandRegistrationBuilder<TCreator> Bind<TCreator>(
         Argument[] arguments, Func<TCreator, string?[], IFileSystemCommand> invoke)
         where TCreator : Delegate
     {
