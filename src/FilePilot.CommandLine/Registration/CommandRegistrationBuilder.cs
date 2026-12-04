@@ -1,6 +1,7 @@
 using FilePilot.CommandLine.Definitions;
 using FilePilot.CommandLine.Definitions.Arguments;
 using FilePilot.CommandLine.Parsing;
+using FilePilot.CommandLine.Parsing.Arguments;
 using FilePilot.Core.Commands;
 
 namespace FilePilot.CommandLine.Registration;
@@ -53,8 +54,8 @@ public static class CommandRegistrationBuilder
 public sealed class CommandRegistrationBuilder<TPending>
 {
     private readonly string[] _nameParts;
-    private readonly IArgumentDefinition[] _positionals;
-    private readonly IFlagArgumentDefinition[] _flags;
+    private readonly IArgument[] _positionals;
+    private readonly IFlagArgument[] _flags;
 
     internal TPending Pending { get; }
 
@@ -72,8 +73,8 @@ public sealed class CommandRegistrationBuilder<TPending>
 
     private CommandRegistrationBuilder(
         string[] nameParts,
-        IArgumentDefinition[] positionals,
-        IFlagArgumentDefinition[] flags,
+        IArgument[] positionals,
+        IFlagArgument[] flags,
         TPending pending)
     {
         _nameParts = nameParts;
@@ -83,12 +84,12 @@ public sealed class CommandRegistrationBuilder<TPending>
     }
 
     internal CommandRegistrationBuilder<TNext> Append<TNext>(
-        IArgumentDefinition argument,
+        IArgument argument,
         TNext next)
     {
         ValidateArgumentName(argument);
 
-        if (argument is IFlagArgumentDefinition flag)
+        if (argument is IFlagArgument flag)
         {
             ValidateFlagName(flag);
 
@@ -139,7 +140,7 @@ public sealed class CommandRegistrationBuilder<TPending>
         }
     }
 
-    private void ValidateArgumentName(IArgumentDefinition argument)
+    private void ValidateArgumentName(IArgument argument)
     {
         foreach (var existing in _positionals)
         {
@@ -162,7 +163,7 @@ public sealed class CommandRegistrationBuilder<TPending>
         }
     }
 
-    private void ValidateFlagName(IFlagArgumentDefinition flag)
+    private void ValidateFlagName(IFlagArgument flag)
     {
         foreach (var existing in _flags)
         {

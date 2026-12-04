@@ -7,17 +7,17 @@ public sealed class CommandDefinition
 {
     public string Name { get; }
     public IReadOnlyList<string> NameParts { get; }
-    public IReadOnlyList<IArgumentDefinition> Positionals { get; }
-    public IReadOnlyDictionary<string, IFlagArgumentDefinition> Flags { get; }
+    public IReadOnlyList<IArgument> Positionals { get; }
+    public IReadOnlyDictionary<string, IFlagArgument> Flags { get; }
 
     internal CommandDefinition(
         string[] nameParts,
-        IEnumerable<IArgumentDefinition> positionals,
-        IEnumerable<IFlagArgumentDefinition> flags)
+        IEnumerable<IArgument> positionals,
+        IEnumerable<IFlagArgument> flags)
     {
         NameParts = Array.AsReadOnly(nameParts);
         Name = string.Join(' ', NameParts);
         Positionals = Array.AsReadOnly(positionals.ToArray());
-        Flags = new ReadOnlyDictionary<string, IFlagArgumentDefinition>(flags.ToDictionary(flag => flag.FlagName, StringComparer.Ordinal));
+        Flags = new ReadOnlyDictionary<string, IFlagArgument>(flags.ToDictionary(flag => flag.FlagName, StringComparer.Ordinal));
     }
 }

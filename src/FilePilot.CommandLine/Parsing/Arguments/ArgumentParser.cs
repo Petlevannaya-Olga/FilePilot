@@ -3,13 +3,13 @@ using FilePilot.CommandLine.Definitions.Arguments;
 using FilePilot.CommandLine.Exceptions;
 using FilePilot.CommandLine.Tokenization;
 
-namespace FilePilot.CommandLine.Parsing;
+namespace FilePilot.CommandLine.Parsing.Arguments;
 
 public sealed class ArgumentParser
 {
     private readonly CommandDefinition _definition;
     private readonly IReadOnlyList<Token> _tokens;
-    private readonly Dictionary<IArgumentDefinition, IArgumentValue> _values;
+    private readonly Dictionary<IArgument, IArgumentValue> _values;
 
     private int _positionalIndex;
 
@@ -29,7 +29,7 @@ public sealed class ArgumentParser
 
         _definition = definition;
         _tokens = tokens;
-        _values = new Dictionary<IArgumentDefinition, IArgumentValue>();
+        _values = new Dictionary<IArgument, IArgumentValue>();
     }
 
     public static ParsedArguments Parse(

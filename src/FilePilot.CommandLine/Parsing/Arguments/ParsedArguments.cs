@@ -1,19 +1,19 @@
 using FilePilot.CommandLine.Definitions.Arguments;
 
-namespace FilePilot.CommandLine.Parsing;
+namespace FilePilot.CommandLine.Parsing.Arguments;
 
 public sealed class ParsedArguments
 {
-    private readonly Dictionary<IArgumentDefinition, IArgumentValue> _values;
+    private readonly Dictionary<IArgument, IArgumentValue> _values;
 
-    internal ParsedArguments(Dictionary<IArgumentDefinition, IArgumentValue> values)
+    internal ParsedArguments(Dictionary<IArgument, IArgumentValue> values)
     {
         ArgumentNullException.ThrowIfNull(values);
 
         _values = values;
     }
 
-    public T Get<T>(ArgumentDefinition<T> argument)
+    public T Get<T>(Argument<T> argument)
     {
         ArgumentNullException.ThrowIfNull(argument);
 

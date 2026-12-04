@@ -1,16 +1,17 @@
 using FilePilot.CommandLine.Exceptions;
 using FilePilot.CommandLine.Parsing;
+using FilePilot.CommandLine.Parsing.Arguments;
 using FilePilot.Core.Exceptions;
 
 namespace FilePilot.CommandLine.Definitions.Arguments;
 
-public abstract class ArgumentDefinition<T> : IArgumentDefinition
+public abstract class Argument<T> : IArgument
 {
     private readonly Func<string, T> _converter;
 
     public string Name { get; }
 
-    private protected ArgumentDefinition(
+    private protected Argument(
         string name,
         Func<string, T> converter)
     {

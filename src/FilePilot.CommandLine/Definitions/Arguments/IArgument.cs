@@ -1,8 +1,9 @@
 using FilePilot.CommandLine.Parsing;
+using FilePilot.CommandLine.Parsing.Arguments;
 
 namespace FilePilot.CommandLine.Definitions.Arguments;
 
-public interface IArgumentDefinition
+public interface IArgument
 {
     string Name { get; }
 

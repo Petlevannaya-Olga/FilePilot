@@ -3,6 +3,7 @@ using System.Globalization;
 using FilePilot.CommandLine.Registration;
 using FilePilot.CommandLine.Exceptions;
 using FilePilot.CommandLine.Parsing;
+using FilePilot.CommandLine.Parsing.Arguments;
 using FilePilot.CommandLine.Tokenization;
 using Xunit;
 

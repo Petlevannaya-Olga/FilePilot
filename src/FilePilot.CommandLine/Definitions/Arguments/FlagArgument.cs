@@ -1,8 +1,9 @@
 using FilePilot.CommandLine.Parsing;
+using FilePilot.CommandLine.Parsing.Arguments;
 
 namespace FilePilot.CommandLine.Definitions.Arguments;
 
-public sealed class FlagArgument<T> : ArgumentDefinition<T>, IFlagArgumentDefinition
+public sealed class FlagArgument<T> : Argument<T>, IFlagArgument
 {
     public string FlagName { get; }
     public IArgumentValue? DefaultValue { get; }

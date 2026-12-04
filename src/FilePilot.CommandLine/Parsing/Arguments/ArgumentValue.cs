@@ -1,4 +1,4 @@
-namespace FilePilot.CommandLine.Parsing;
+namespace FilePilot.CommandLine.Parsing.Arguments;
 
 internal sealed class ArgumentValue<T>(T value) : IArgumentValue
 {

@@ -1,3 +1,4 @@
+using FilePilot.CommandLine.Parsing.Arguments;
 using FilePilot.CommandLine.Tokenization;
 using FilePilot.Core.Commands;
 

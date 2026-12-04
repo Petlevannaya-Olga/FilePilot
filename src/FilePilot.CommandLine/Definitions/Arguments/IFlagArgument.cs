@@ -1,8 +1,9 @@
 using FilePilot.CommandLine.Parsing;
+using FilePilot.CommandLine.Parsing.Arguments;
 
 namespace FilePilot.CommandLine.Definitions.Arguments;
 
-public interface IFlagArgumentDefinition : IArgumentDefinition
+public interface IFlagArgument : IArgument
 {
     string FlagName { get; }
 

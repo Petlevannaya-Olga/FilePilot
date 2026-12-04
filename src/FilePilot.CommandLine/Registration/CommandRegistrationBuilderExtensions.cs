@@ -1,5 +1,6 @@
 using FilePilot.CommandLine.Definitions.Arguments;
 using FilePilot.CommandLine.Parsing;
+using FilePilot.CommandLine.Parsing.Arguments;
 using FilePilot.Core.Commands;
 
 namespace FilePilot.CommandLine.Registration;
@@ -75,7 +76,7 @@ public static class CommandRegistrationBuilderExtensions
 
     private static CommandRegistrationBuilder<TNext> Bind<T, TNext>(
         CommandRegistrationBuilder<ArgumentBinder<T, TNext>> builder,
-        ArgumentDefinition<T> argument)
+        Argument<T> argument)
     {
         ArgumentNullException.ThrowIfNull(builder);
 

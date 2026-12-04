@@ -1,5 +1,6 @@
 using FilePilot.CommandLine.Definitions;
 using FilePilot.CommandLine.Parsing;
+using FilePilot.CommandLine.Parsing.Arguments;
 using FilePilot.Core.Commands;
 
 namespace FilePilot.CommandLine.Registration;
