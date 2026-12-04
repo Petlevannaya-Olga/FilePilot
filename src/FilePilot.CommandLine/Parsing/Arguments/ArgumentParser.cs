@@ -1,4 +1,4 @@
-using FilePilot.CommandLine.Definitions;
+using FilePilot.CommandLine.Registration;
 using FilePilot.CommandLine.Definitions.Arguments;
 using FilePilot.CommandLine.Exceptions;
 using FilePilot.CommandLine.Tokenization;
@@ -7,36 +7,36 @@ namespace FilePilot.CommandLine.Parsing.Arguments;
 
 public sealed class ArgumentParser
 {
-    private readonly CommandDefinition _definition;
+    private readonly CommandRegistration _registration;
     private readonly IReadOnlyList<Token> _tokens;
     private readonly Dictionary<IArgument, IArgumentValue> _values;
 
     private int _positionalIndex;
 
     private ArgumentParser(
-        CommandDefinition definition,
+        CommandRegistration registration,
         IReadOnlyList<Token> tokens)
     {
-        ArgumentNullException.ThrowIfNull(definition);
+        ArgumentNullException.ThrowIfNull(registration);
         ArgumentNullException.ThrowIfNull(tokens);
 
-        if (definition.NameParts.Count > tokens.Count)
+        if (registration.NameParts.Count > tokens.Count)
         {
             throw new ArgumentException(
                 "Количество токенов меньше количества частей имени команды.",
                 nameof(tokens));
         }
 
-        _definition = definition;
+        _registration = registration;
         _tokens = tokens;
         _values = new Dictionary<IArgument, IArgumentValue>();
     }
 
     public static CommandArguments Parse(
-        CommandDefinition definition,
+        CommandRegistration registration,
         IReadOnlyList<Token> tokens)
     {
-        return new ArgumentParser(definition, tokens)
+        return new ArgumentParser(registration, tokens)
             .ReadTokens()
             .ValidatePositionals()
             .CompleteFlags()
@@ -45,7 +45,7 @@ public sealed class ArgumentParser
 
     private ArgumentParser ReadTokens()
     {
-        for (var i = _definition.NameParts.Count; i < _tokens.Count; i++)
+        for (var i = _registration.NameParts.Count; i < _tokens.Count; i++)
         {
             var token = _tokens[i];
 
@@ -64,13 +64,13 @@ public sealed class ArgumentParser
 
     private void ParsePositional(Token token)
     {
-        if (_positionalIndex == _definition.Positionals.Count)
+        if (_positionalIndex == _registration.Positionals.Count)
         {
             throw new UnexpectedArgumentException(
                 $"Лишний аргумент '{token.Value}'.");
         }
 
-        var argument = _definition.Positionals[_positionalIndex];
+        var argument = _registration.Positionals[_positionalIndex];
         _values.Add(argument, argument.Convert(token.Value));
         _positionalIndex++;
     }
@@ -79,10 +79,10 @@ public sealed class ArgumentParser
     {
         var token = _tokens[index];
 
-        if (!_definition.Flags.TryGetValue(token.Value, out var flag))
+        if (!_registration.Flags.TryGetValue(token.Value, out var flag))
         {
             throw new UnknownFlagException(
-                $"Неизвестный флаг '{token.Value}' команды '{_definition.Name}'.");
+                $"Неизвестный флаг '{token.Value}' команды '{_registration.Name}'.");
         }
 
         if (_values.ContainsKey(flag))
@@ -104,9 +104,9 @@ public sealed class ArgumentParser
     private ArgumentParser ValidatePositionals()
     {
         // Позиционные аргументы обязательны и заполняются строго по порядку.
-        if (_positionalIndex < _definition.Positionals.Count)
+        if (_positionalIndex < _registration.Positionals.Count)
         {
-            var argument = _definition.Positionals[_positionalIndex];
+            var argument = _registration.Positionals[_positionalIndex];
 
             throw new MissingArgumentException(
                 $"Не указан обязательный аргумент '{argument.Name}'.");
@@ -117,7 +117,7 @@ public sealed class ArgumentParser
 
     private ArgumentParser CompleteFlags()
     {
-        foreach (var flag in _definition.Flags.Values)
+        foreach (var flag in _registration.Flags.Values)
         {
             if (_values.ContainsKey(flag))
                 continue;

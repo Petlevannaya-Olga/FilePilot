@@ -23,7 +23,7 @@ public sealed class CommandResolver
 
         foreach (var registration in _registrations)
         {
-            var nameParts = registration.Definition.NameParts;
+            var nameParts = registration.NameParts;
             var matched = 0;
 
             while (matched < nameParts.Count && matched < tokens.Count &&

@@ -18,10 +18,10 @@ public static class StandardCommandRegistrations
     private static CommandRegistration CreateConnect(FileSystemFactoryRegistry fileSystems)
     {
         return CommandRegistrationBuilder
-            .For("connect", (string address, string mode) =>
-                new ConnectFileSystemCommand(address, mode, fileSystems))
+            .For("connect")
             .Required("Address")
             .OptionalFlag("-m", "local", name: "Mode")
-            .Build();
+            .Build((address, mode) =>
+                new ConnectFileSystemCommand(address, mode, fileSystems));
     }
 }

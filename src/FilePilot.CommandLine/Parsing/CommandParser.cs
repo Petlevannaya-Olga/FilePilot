@@ -42,7 +42,7 @@ public sealed class CommandParser
 
     private static IFileSystemCommand BuildCommand(ResolvedCommand command)
     {
-        var arguments = ArgumentParser.Parse(command.Registration.Definition, command.Tokens);
+        var arguments = ArgumentParser.Parse(command.Registration, command.Tokens);
         return command.Registration.Create(arguments);
     }
 

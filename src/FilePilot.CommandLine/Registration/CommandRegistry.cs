@@ -11,11 +11,11 @@ public sealed class CommandRegistry
     {
         ArgumentNullException.ThrowIfNull(registration);
 
-        var name = registration.Definition.Name;
+        var name = registration.Name;
 
         foreach (var existing in _registrations)
         {
-            var existingName = existing.Definition.Name;
+            var existingName = existing.Name;
 
             if (string.Equals(existingName, name, StringComparison.Ordinal) ||
                 IsPrefix(existingName, name) ||

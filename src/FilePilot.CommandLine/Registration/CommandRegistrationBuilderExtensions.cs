@@ -1,5 +1,4 @@
 using FilePilot.CommandLine.Definitions.Arguments;
-using FilePilot.CommandLine.Parsing;
 using FilePilot.CommandLine.Parsing.Arguments;
 using FilePilot.Core.Commands;
 
@@ -7,44 +6,42 @@ namespace FilePilot.CommandLine.Registration;
 
 public static class CommandRegistrationBuilderExtensions
 {
-    public static CommandRegistrationBuilder<TNext> Required<TNext>(
-        this CommandRegistrationBuilder<ArgumentBinder<string, TNext>> builder,
+    public static CommandRegistrationBuilder<ArgumentBinder<string, TPending>> Required<TPending>(
+        this CommandRegistrationBuilder<TPending> builder,
         string name)
     {
         return builder.Required(name, static value => value);
     }
 
-    public static CommandRegistrationBuilder<TNext> Required<T, TNext>(
-        this CommandRegistrationBuilder<ArgumentBinder<T, TNext>> builder,
+    public static CommandRegistrationBuilder<ArgumentBinder<T, TPending>> Required<T, TPending>(
+        this CommandRegistrationBuilder<TPending> builder,
         string name,
         Func<string, T> converter)
     {
-        var argument = new PositionalArgument<T>(name, converter);
-
-        return Bind(builder, argument);
+        ArgumentNullException.ThrowIfNull(builder);
+        return builder.Append(new PositionalArgument<T>(name, converter));
     }
 
-    public static CommandRegistrationBuilder<TNext> RequiredFlag<TNext>(
-        this CommandRegistrationBuilder<ArgumentBinder<string, TNext>> builder,
+    public static CommandRegistrationBuilder<ArgumentBinder<string, TPending>> RequiredFlag<TPending>(
+        this CommandRegistrationBuilder<TPending> builder,
         string flag,
         string? name = null)
     {
         return builder.RequiredFlag(flag, static value => value, name);
     }
 
-    public static CommandRegistrationBuilder<TNext> RequiredFlag<T, TNext>(
-        this CommandRegistrationBuilder<ArgumentBinder<T, TNext>> builder,
+    public static CommandRegistrationBuilder<ArgumentBinder<T, TPending>> RequiredFlag<T, TPending>(
+        this CommandRegistrationBuilder<TPending> builder,
         string flag,
         Func<string, T> converter,
         string? name = null)
     {
-        var argument = new FlagArgument<T>(name ?? flag, flag, converter);
-
-        return Bind(builder, argument);
+        ArgumentNullException.ThrowIfNull(builder);
+        return builder.Append(new FlagArgument<T>(name ?? flag, flag, converter));
     }
 
-    public static CommandRegistrationBuilder<TNext> OptionalFlag<TNext>(
-        this CommandRegistrationBuilder<ArgumentBinder<string, TNext>> builder,
+    public static CommandRegistrationBuilder<ArgumentBinder<string, TPending>> OptionalFlag<TPending>(
+        this CommandRegistrationBuilder<TPending> builder,
         string flag,
         string defaultValue,
         string? name = null)
@@ -52,37 +49,58 @@ public static class CommandRegistrationBuilderExtensions
         return builder.OptionalFlag(flag, static value => value, defaultValue, name);
     }
 
-    public static CommandRegistrationBuilder<TNext> OptionalFlag<T, TNext>(
-        this CommandRegistrationBuilder<ArgumentBinder<T, TNext>> builder,
+    public static CommandRegistrationBuilder<ArgumentBinder<T, TPending>> OptionalFlag<T, TPending>(
+        this CommandRegistrationBuilder<TPending> builder,
         string flag,
         Func<string, T> converter,
         T defaultValue,
         string? name = null)
     {
-        var argument = new FlagArgument<T>(name ?? flag, flag, converter, defaultValue);
-
-        return Bind(builder, argument);
+        ArgumentNullException.ThrowIfNull(builder);
+        return builder.Append(new FlagArgument<T>(name ?? flag, flag, converter, defaultValue));
     }
 
     public static CommandRegistration Build(
-        this CommandRegistrationBuilder<Func<CommandArguments, IFileSystemCommand>> builder)
+        this CommandRegistrationBuilder<Func<CommandArguments, IFileSystemCommand>> builder,
+        Func<IFileSystemCommand> creator)
     {
         ArgumentNullException.ThrowIfNull(builder);
+        ArgumentNullException.ThrowIfNull(creator);
 
-        return new CommandRegistration(
-            builder.CreateDefinition(),
-            builder.Pending);
+        return builder.CreateRegistration(_ => creator());
     }
 
-    private static CommandRegistrationBuilder<TNext> Bind<T, TNext>(
-        CommandRegistrationBuilder<ArgumentBinder<T, TNext>> builder,
-        Argument<T> argument)
+    public static CommandRegistration Build<T>(
+        this CommandRegistrationBuilder<ArgumentBinder<T, Func<CommandArguments, IFileSystemCommand>>> builder,
+        Func<T, IFileSystemCommand> creator)
     {
         ArgumentNullException.ThrowIfNull(builder);
+        ArgumentNullException.ThrowIfNull(creator);
 
-        // Связываем источник значения, а не само значение аргумента.
-        var next = builder.Pending(args => args.Get(argument));
+        return builder.CreateRegistration(read => args => creator(read(args)));
+    }
 
-        return builder.Append(argument, next);
+    public static CommandRegistration Build<T1, T2>(
+        this CommandRegistrationBuilder<ArgumentBinder<T2, ArgumentBinder<T1,
+            Func<CommandArguments, IFileSystemCommand>>>> builder,
+        Func<T1, T2, IFileSystemCommand> creator)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        ArgumentNullException.ThrowIfNull(creator);
+
+        return builder.CreateRegistration(readSecond => readFirst => args =>
+            creator(readFirst(args), readSecond(args)));
+    }
+
+    public static CommandRegistration Build<T1, T2, T3>(
+        this CommandRegistrationBuilder<ArgumentBinder<T3, ArgumentBinder<T2, ArgumentBinder<T1,
+            Func<CommandArguments, IFileSystemCommand>>>>> builder,
+        Func<T1, T2, T3, IFileSystemCommand> creator)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        ArgumentNullException.ThrowIfNull(creator);
+
+        return builder.CreateRegistration(readThird => readSecond => readFirst => args =>
+            creator(readFirst(args), readSecond(args), readThird(args)));
     }
 }
