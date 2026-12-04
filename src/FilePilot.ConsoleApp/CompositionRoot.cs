@@ -17,10 +17,7 @@ public static class CompositionRoot
         var fileSystems = new FileSystemFactoryRegistry();
         fileSystems.Register("local", new LocalFileSystemFactory());
 
-        var commands = new CommandRegistry();
-        StandardCommandRegistrations.Register(commands, fileSystems);
-
-        var resolver = new CommandResolver(commands.Registrations);
+        var resolver = CommandResolver.Create(StandardCommandRegistrations.Create(fileSystems));
         var parser = CommandParser.Create(resolver);
         return new ConsoleApplication(parser, input, output, error, showInteractiveUi);
     }

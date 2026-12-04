@@ -1,27 +1,24 @@
 using FilePilot.Core.Commands.Connection;
 using FilePilot.Core.Connections;
+using static FilePilot.CommandLine.Arguments.Argument;
 
 namespace FilePilot.CommandLine.Registration;
 
 public static class StandardCommandRegistrations
 {
-    public static void Register(
-        CommandRegistry registry,
-        FileSystemFactoryRegistry fileSystems)
+    public static CommandRegistration[] Create(FileSystemFactoryRegistry fileSystems)
     {
-        ArgumentNullException.ThrowIfNull(registry);
         ArgumentNullException.ThrowIfNull(fileSystems);
-
-        registry.Register(CreateConnect(fileSystems));
+        return [CreateConnect(fileSystems)];
     }
 
     private static CommandRegistration CreateConnect(FileSystemFactoryRegistry fileSystems)
     {
-        return CommandRegistrationBuilder
-            .For("connect", (string address, string mode) =>
-                new ConnectFileSystemCommand(address, mode, fileSystems))
-            .Required("Address")
-            .OptionalFlag("-m", "local", name: "Mode")
-            .Build();
+        return CommandRegistration
+            .For("connect")
+            .WithArguments(
+                Required("Address"),
+                OptionalFlag("-m", "Mode", "local"))
+            .Build((address, mode) => new ConnectFileSystemCommand(address, mode, fileSystems));
     }
 }

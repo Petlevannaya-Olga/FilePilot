@@ -1,177 +1,73 @@
-using FilePilot.CommandLine.Definitions;
-using FilePilot.CommandLine.Definitions.Arguments;
-using FilePilot.CommandLine.Parsing.Arguments;
+using FilePilot.CommandLine.Arguments;
 using FilePilot.Core.Commands;
 
 namespace FilePilot.CommandLine.Registration;
 
-public static class CommandRegistrationBuilder
+public sealed class CommandRegistrationBuilder
 {
-    public static CommandRegistrationBuilder<Func<CommandArguments, IFileSystemCommand>> For(
-        string name,
-        Func<IFileSystemCommand> creator)
-    {
-        ArgumentNullException.ThrowIfNull(creator);
+    private readonly string _name;
 
-        return new(name, _ => creator());
+    internal CommandRegistrationBuilder(string name)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        _name = name;
     }
 
-    public static CommandRegistrationBuilder<
-        ArgumentBinder<T, Func<CommandArguments, IFileSystemCommand>>> For<T>(
-        string name,
-        Func<T, IFileSystemCommand> creator)
+    public CommandRegistration Build(Func<IFileSystemCommand> creator)
     {
         ArgumentNullException.ThrowIfNull(creator);
-
-        return new(name, read => args => creator(read(args)));
+        return CommandRegistration.Prepare(_name, [], _ => creator());
     }
 
-    public static CommandRegistrationBuilder<
-        ArgumentBinder<T1, ArgumentBinder<T2, Func<CommandArguments, IFileSystemCommand>>>> For<T1, T2>(
-        string name,
-        Func<T1, T2, IFileSystemCommand> creator)
+    public CommandRegistrationBuilder<Func<T, IFileSystemCommand>> WithArguments<T>(Argument<T> argument)
     {
-        ArgumentNullException.ThrowIfNull(creator);
-
-        return new(name, readFirst => readSecond => args =>
-            creator(readFirst(args), readSecond(args)));
+        ArgumentNullException.ThrowIfNull(argument);
+        return CreateBuilder<Func<T, IFileSystemCommand>>(
+            [argument], (creator, values) => creator(argument.Read(values[0])));
     }
 
-    public static CommandRegistrationBuilder<
-        ArgumentBinder<T1, ArgumentBinder<T2, ArgumentBinder<T3,
-            Func<CommandArguments, IFileSystemCommand>>>>> For<T1, T2, T3>(
-        string name,
-        Func<T1, T2, T3, IFileSystemCommand> creator)
+    public CommandRegistrationBuilder<Func<T1, T2, IFileSystemCommand>> WithArguments<T1, T2>(
+        Argument<T1> first, Argument<T2> second)
     {
-        ArgumentNullException.ThrowIfNull(creator);
+        ArgumentNullException.ThrowIfNull(first);
+        ArgumentNullException.ThrowIfNull(second);
+        return CreateBuilder<Func<T1, T2, IFileSystemCommand>>(
+            [first, second], (creator, values) => creator(first.Read(values[0]), second.Read(values[1])));
+    }
 
-        return new(name, readFirst => readSecond => readThird => args =>
-            creator(readFirst(args), readSecond(args), readThird(args)));
+    public CommandRegistrationBuilder<Func<T1, T2, T3, IFileSystemCommand>> WithArguments<T1, T2, T3>(
+        Argument<T1> first, Argument<T2> second, Argument<T3> third)
+    {
+        ArgumentNullException.ThrowIfNull(first);
+        ArgumentNullException.ThrowIfNull(second);
+        ArgumentNullException.ThrowIfNull(third);
+        return CreateBuilder<Func<T1, T2, T3, IFileSystemCommand>>(
+            [first, second, third], (creator, values) => creator(
+                first.Read(values[0]), second.Read(values[1]), third.Read(values[2])));
+    }
+
+    private CommandRegistrationBuilder<TCreator> CreateBuilder<TCreator>(
+        Argument[] arguments, Func<TCreator, string?[], IFileSystemCommand> invoke)
+        where TCreator : Delegate
+    {
+        var name = _name;
+        return new CommandRegistrationBuilder<TCreator>(
+            creator => CommandRegistration.Prepare(name, arguments, values => invoke(creator, values)));
     }
 }
 
-public sealed class CommandRegistrationBuilder<TPending>
+public sealed class CommandRegistrationBuilder<TCreator> where TCreator : Delegate
 {
-    private readonly string[] _nameParts;
-    private readonly IArgument[] _positionals;
-    private readonly IFlagArgument[] _flags;
+    private readonly Func<TCreator, CommandRegistration> _build;
 
-    internal TPending Pending { get; }
-
-    internal CommandRegistrationBuilder(string name, TPending pending)
+    internal CommandRegistrationBuilder(Func<TCreator, CommandRegistration> build)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-
-        _nameParts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        ValidateNameParts(_nameParts);
-
-        _positionals = [];
-        _flags = [];
-        Pending = pending;
+        _build = build;
     }
 
-    private CommandRegistrationBuilder(
-        string[] nameParts,
-        IArgument[] positionals,
-        IFlagArgument[] flags,
-        TPending pending)
+    public CommandRegistration Build(TCreator creator)
     {
-        _nameParts = nameParts;
-        _positionals = positionals;
-        _flags = flags;
-        Pending = pending;
-    }
-
-    internal CommandRegistrationBuilder<TNext> Append<TNext>(
-        IArgument argument,
-        TNext next)
-    {
-        ValidateArgumentName(argument);
-
-        if (argument is IFlagArgument flag)
-        {
-            ValidateFlagName(flag);
-
-            return new CommandRegistrationBuilder<TNext>(
-                _nameParts,
-                _positionals,
-                [.. _flags, flag],
-                next);
-        }
-
-        return new CommandRegistrationBuilder<TNext>(
-            _nameParts,
-            [.. _positionals, argument],
-            _flags,
-            next);
-    }
-
-    internal CommandDefinition CreateDefinition()
-    {
-        return new CommandDefinition(_nameParts, _positionals, _flags);
-    }
-
-    private static void ValidateNameParts(string[] nameParts)
-    {
-        foreach (var part in nameParts)
-        {
-            if (!char.IsAsciiLetter(part[0]))
-            {
-                throw new ArgumentException(
-                    $"Часть имени команды '{part}' " +
-                    "должна начинаться с латинской буквы.",
-                    nameof(nameParts));
-            }
-
-            foreach (var character in part)
-            {
-                if (char.IsAsciiLetterOrDigit(character) ||
-                    character == '-')
-                {
-                    continue;
-                }
-
-                throw new ArgumentException(
-                    $"Недопустимый символ '{character}' " +
-                    $"в имени команды '{part}'.",
-                    nameof(nameParts));
-            }
-        }
-    }
-
-    private void ValidateArgumentName(IArgument argument)
-    {
-        foreach (var existing in _positionals)
-        {
-            if (string.Equals(existing.Name, argument.Name, StringComparison.Ordinal))
-            {
-                throw new ArgumentException(
-                    $"Аргумент '{argument.Name}' уже добавлен.",
-                    nameof(argument));
-            }
-        }
-
-        foreach (var existing in _flags)
-        {
-            if (string.Equals(existing.Name, argument.Name, StringComparison.Ordinal))
-            {
-                throw new ArgumentException(
-                    $"Аргумент '{argument.Name}' уже добавлен.",
-                    nameof(argument));
-            }
-        }
-    }
-
-    private void ValidateFlagName(IFlagArgument flag)
-    {
-        foreach (var existing in _flags)
-        {
-            if (string.Equals(existing.FlagName, flag.FlagName, StringComparison.Ordinal))
-            {
-                throw new ArgumentException(
-                    $"Флаг '{flag.FlagName}' уже добавлен.",
-                    nameof(flag));
-            }
-        }
+        ArgumentNullException.ThrowIfNull(creator);
+        return _build(creator);
     }
 }

@@ -1,8 +1,10 @@
 using System.Globalization;
+using FilePilot.CommandLine.Exceptions;
 using FilePilot.CommandLine.Parsing;
 using FilePilot.CommandLine.Registration;
 using FilePilot.Core.Commands;
 using FilePilot.Core.Connections;
+using static FilePilot.CommandLine.Arguments.Argument;
 
 namespace FilePilot.UnitTests;
 
@@ -12,23 +14,21 @@ public sealed class CommandRegistrationBuilderTests
     public void Build_BindsThreeParameters_WithoutCreatingCommandEarly()
     {
         var calls = 0;
-        var registration = CommandRegistrationBuilder
-            .For("test", (string path, int depth, bool recursive) =>
+        var registration = CommandRegistration.For("test")
+            .WithArguments(
+                Required("Path"),
+                OptionalFlag("-d", "Depth", 1, text => int.Parse(text, CultureInfo.InvariantCulture)),
+                RequiredFlag("-r", "Recursive", bool.Parse))
+            .Build((path, depth, recursive) =>
             {
                 calls++;
                 return new TestCommand(path, depth, recursive);
-            })
-            .Required("Path")
-            .OptionalFlag("-d", text => int.Parse(text, CultureInfo.InvariantCulture), 1)
-            .RequiredFlag("-r", bool.Parse)
-            .Build();
+            });
 
         Assert.Equal(0, calls);
         var parser = CreateParser(registration);
-
         var first = Assert.IsType<TestCommand>(parser.Parse("test C:/Work -r true"));
         var second = Assert.IsType<TestCommand>(parser.Parse("test C:/Other -d 7 -r false"));
-
         Assert.Equal("C:/Work", first.Path);
         Assert.Equal(1, first.Depth);
         Assert.True(first.Recursive);
@@ -41,60 +41,92 @@ public sealed class CommandRegistrationBuilderTests
     [Fact]
     public void Build_SupportsCommandsWithoutArguments()
     {
-        var registration = CommandRegistrationBuilder
-            .For("test", () => new TestCommand("none", 0, false))
-            .Build();
-
-        var command = Assert.IsType<TestCommand>(CreateParser(registration).Parse("test"));
-
-        Assert.Equal("none", command.Path);
+        var parser = CreateParser(Empty("test"));
+        Assert.Equal("test", Assert.IsType<TestCommand>(parser.Parse("test")).Path);
+        Assert.Throws<UnexpectedArgumentException>(() => parser.Parse("test extra"));
+        Assert.Throws<UnknownFlagException>(() => parser.Parse("test -m local"));
     }
 
     [Fact]
     public void Build_IntermediateBuilderCanBeReusedIndependently()
     {
-        var builder = CommandRegistrationBuilder
-            .For("test", (string path, string mode) => new TestCommand(path + mode, 0, false))
-            .Required("Path");
+        var builder = CommandRegistration.For("test");
+        var path = Required("Path");
+        var local = builder.WithArguments(path, OptionalFlag("-m", "Mode", "local"))
+            .Build((value, mode) => new TestCommand(value + mode, 0, false));
+        var remote = builder.WithArguments(path, OptionalFlag("-m", "Mode", "remote"))
+            .Build((value, mode) => new TestCommand(value + mode, 0, false));
 
-        var local = builder.OptionalFlag("-m", "local").Build();
-        var remote = builder.OptionalFlag("-m", "remote").Build();
-
-        var localCommand = Assert.IsType<TestCommand>(CreateParser(local).Parse("test x"));
-        var remoteCommand = Assert.IsType<TestCommand>(CreateParser(remote).Parse("test x"));
-
-        Assert.Equal("xlocal", localCommand.Path);
-        Assert.Equal("xremote", remoteCommand.Path);
+        Assert.Equal("xlocal", Assert.IsType<TestCommand>(CreateParser(local).Parse("test x")).Path);
+        Assert.Equal("xremote", Assert.IsType<TestCommand>(CreateParser(remote).Parse("test x")).Path);
     }
 
     [Fact]
     public void Build_RejectsDuplicateArgumentNamesAndFlags()
     {
-        var builder = CommandRegistrationBuilder
-            .For("test", (string first, string second) => new TestCommand(first + second, 0, false))
-            .RequiredFlag("-m", name: "Mode");
-
-        Assert.Throws<ArgumentException>(() => builder.Required("Mode"));
-        Assert.Throws<ArgumentException>(() => builder.OptionalFlag("-m", "local", name: "Other"));
+        var builder = CommandRegistration.For("test");
+        var mode = RequiredFlag("-m", "Mode");
+        Assert.Throws<ArgumentException>(() => builder.WithArguments(mode, Required("Mode"))
+            .Build((first, second) => new TestCommand(first + second, 0, false)));
+        Assert.Throws<ArgumentException>(() => builder.WithArguments(mode, OptionalFlag("-m", "Other", "local"))
+            .Build((first, second) => new TestCommand(first + second, 0, false)));
     }
 
-    private static CommandParser CreateParser(CommandRegistration registration)
+    [Fact]
+    public void Resolver_MatchesGroups_AndRejectsIncompleteOrQuotedNames()
     {
-        var registry = new CommandRegistry();
-        registry.Register(registration);
-
-        return CommandParser.Create(new CommandResolver(registry.Registrations));
+        var parser = CreateParser(Empty("connect"), Empty("file copy"), Empty("file show"), Empty("tree list"));
+        Assert.Equal("file copy", Assert.IsType<TestCommand>(parser.Parse("file copy")).Path);
+        Assert.Equal("file show", Assert.IsType<TestCommand>(parser.Parse("file show")).Path);
+        Assert.Equal("tree list", Assert.IsType<TestCommand>(parser.Parse("tree list")).Path);
+        Assert.Equal("connect", Assert.IsType<TestCommand>(parser.Parse("connect")).Path);
+        Assert.Throws<UnknownCommandException>(() => parser.Parse("file"));
+        Assert.Throws<UnknownCommandException>(() => parser.Parse("file unknown"));
+        Assert.Throws<UnknownCommandException>(() => parser.Parse("file \"copy\""));
+        Assert.Throws<UnknownCommandException>(() => parser.Parse("\"connect\""));
+        Assert.Throws<UnknownCommandException>(() => parser.Parse(""));
     }
+
+    [Theory]
+    [InlineData("file", "file copy")]
+    [InlineData("file copy", "file")]
+    [InlineData("file copy", "file  copy")]
+    public void Resolver_RejectsDuplicateAndPrefixNames(string first, string second)
+    {
+        Assert.Throws<ArgumentException>(() => CommandResolver.Create(Empty(first), Empty(second)));
+    }
+
+    [Fact]
+    public void Parse_RejectsSyntaxErrorsBeforeInvokingConverters()
+    {
+        var calls = 0;
+        var registration = CommandRegistration.For("test")
+            .WithArguments(Required("Path", text => { calls++; return text; }), RequiredFlag("-m", "Mode"))
+            .Build((path, mode) => new TestCommand(path + mode, 0, false));
+        var parser = CreateParser(registration);
+
+        Assert.Throws<MissingArgumentException>(() => parser.Parse("test -m local"));
+        Assert.Throws<MissingArgumentException>(() => parser.Parse("test path"));
+        Assert.Throws<MissingArgumentException>(() => parser.Parse("test path -m"));
+        Assert.Throws<DuplicateFlagException>(() => parser.Parse("test path -m local -m remote"));
+        Assert.Throws<UnknownFlagException>(() => parser.Parse("test path -q x"));
+        Assert.Throws<UnexpectedArgumentException>(() => parser.Parse("test path extra -m local"));
+        Assert.Equal(0, calls);
+        Assert.Equal("pathlocal", Assert.IsType<TestCommand>(parser.Parse("test path -m local")).Path);
+        Assert.Equal(1, calls);
+    }
+
+    private static CommandRegistration Empty(string name) =>
+        CommandRegistration.For(name).Build(() => new TestCommand(name, 0, false));
+
+    private static CommandParser CreateParser(params CommandRegistration[] registrations) =>
+        CommandParser.Create(CommandResolver.Create(registrations));
 
     private sealed class TestCommand(string path, int depth, bool recursive) : IFileSystemCommand
     {
         public string Path { get; } = path;
         public int Depth { get; } = depth;
         public bool Recursive { get; } = recursive;
-
-        public void Execute(FileSystemSession session)
-        {
-            throw new NotSupportedException();
-        }
+        public void Execute(FileSystemSession session) => throw new NotSupportedException();
     }
 }

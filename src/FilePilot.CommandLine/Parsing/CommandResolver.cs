@@ -1,17 +1,49 @@
-using FilePilot.CommandLine.Registration;
+using System.Collections.Frozen;
 using FilePilot.CommandLine.Exceptions;
+using FilePilot.CommandLine.Registration;
 using FilePilot.CommandLine.Tokenization;
 
 namespace FilePilot.CommandLine.Parsing;
 
 public sealed class CommandResolver
 {
-    private readonly CommandRegistration[] _registrations;
+    private readonly FrozenDictionary<string, CommandRegistration[]> _commands;
 
-    public CommandResolver(IReadOnlyCollection<CommandRegistration> registrations)
+    private CommandResolver(FrozenDictionary<string, CommandRegistration[]> commands)
+    {
+        _commands = commands;
+    }
+
+    public static CommandResolver Create(params CommandRegistration[] registrations)
     {
         ArgumentNullException.ThrowIfNull(registrations);
-        _registrations = registrations.ToArray();
+        var groups = new Dictionary<string, List<CommandRegistration>>(StringComparer.Ordinal);
+
+        foreach (var registration in registrations)
+        {
+            ArgumentNullException.ThrowIfNull(registration);
+
+            if (!groups.TryGetValue(registration.FirstNamePart, out var group))
+            {
+                group = [];
+                groups.Add(registration.FirstNamePart, group);
+            }
+
+            foreach (var existing in group)
+            {
+                if (string.Equals(existing.Name, registration.Name, StringComparison.Ordinal) ||
+                    IsPrefix(existing.Name, registration.Name) || IsPrefix(registration.Name, existing.Name))
+                {
+                    throw new ArgumentException(
+                        $"Дублирующееся или неоднозначное имя '{registration.Name}'.", nameof(registrations));
+                }
+            }
+
+            group.Add(registration);
+        }
+
+        return new CommandResolver(groups.ToFrozenDictionary(
+            pair => pair.Key, pair => pair.Value.ToArray(), StringComparer.Ordinal));
     }
 
     internal CommandRegistration Resolve(IReadOnlyList<Token> tokens)
@@ -21,26 +53,19 @@ public sealed class CommandResolver
 
         var longestPrefix = 0;
 
-        foreach (var registration in _registrations)
+        if (!tokens[0].IsQuoted && _commands.TryGetValue(tokens[0].Value, out var group))
         {
-            var nameParts = registration.Definition.NameParts;
-            var matched = 0;
-
-            while (matched < nameParts.Count && matched < tokens.Count &&
-                   !tokens[matched].IsQuoted &&
-                   string.Equals(nameParts[matched], tokens[matched].Value, StringComparison.Ordinal))
+            foreach (var registration in group)
             {
-                matched++;
+                var matched = registration.MatchPrefix(tokens);
+
+                if (matched == registration.NamePartCount)
+                    return registration;
+
+                longestPrefix = Math.Max(longestPrefix, matched);
             }
-
-            if (matched == nameParts.Count)
-                return registration;
-
-            longestPrefix = Math.Max(longestPrefix, matched);
         }
 
-        // В сообщении об ошибке сохраняем только распознанный префикс
-        // и первый токен, на котором распознавание остановилось.
         if (longestPrefix < tokens.Count && tokens[longestPrefix].IsQuoted)
         {
             throw new UnknownCommandException(
@@ -50,5 +75,12 @@ public sealed class CommandResolver
         var name = string.Join(' ', tokens.Take(Math.Min(longestPrefix + 1, tokens.Count))
             .Select(token => token.Value));
         throw new UnknownCommandException($"Неизвестная или неполная команда: '{name}'.");
+    }
+
+    private static bool IsPrefix(string prefix, string name)
+    {
+        return name.Length > prefix.Length &&
+               name.StartsWith(prefix, StringComparison.Ordinal) &&
+               name[prefix.Length] == ' ';
     }
 }
