@@ -21,7 +21,6 @@ public static class StandardCommandRegistrations
             .For("connect")
             .Required("Address")
             .OptionalFlag("-m", "local", name: "Mode")
-            .Build((address, mode) =>
-                new ConnectFileSystemCommand(address, mode, fileSystems));
+            .Build((address, mode) => new ConnectFileSystemCommand(address, mode, fileSystems));
     }
 }

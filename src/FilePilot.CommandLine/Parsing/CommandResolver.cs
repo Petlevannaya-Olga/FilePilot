@@ -8,10 +8,10 @@ public sealed class CommandResolver
 {
     private readonly CommandRegistration[] _registrations;
 
-    public CommandResolver(IReadOnlyCollection<CommandRegistration> registrations)
+    public CommandResolver(CommandRegistry registry)
     {
-        ArgumentNullException.ThrowIfNull(registrations);
-        _registrations = registrations.ToArray();
+        ArgumentNullException.ThrowIfNull(registry);
+        _registrations = registry.Registrations.ToArray();
     }
 
     internal CommandRegistration Resolve(IReadOnlyList<Token> tokens)

@@ -19,8 +19,7 @@ internal sealed class Pipeline<TInput, TOutput>
         _execute = execute;
     }
 
-    public Pipeline<TInput, TNext> Then<TNext>(
-        Func<TOutput, TNext> step)
+    public Pipeline<TInput, TNext> Then<TNext>(Func<TOutput, TNext> step)
     {
         ArgumentNullException.ThrowIfNull(step);
 
