@@ -15,8 +15,7 @@ public sealed class CommandParser
 
         _pipeline = new Pipeline<string, IReadOnlyList<Token>>(Tokenizer.Tokenize)
             .Then(ResolveCommand)
-            .Then(ParseArguments)
-            .Then(CreateCommand);
+            .Then(BuildCommand);
     }
 
     public IFileSystemCommand Parse(string input)
@@ -30,14 +29,9 @@ public sealed class CommandParser
         return new ResolvedCommand(registration, tokens);
     }
 
-    private static ParsedCommand ParseArguments(ResolvedCommand command)
+    private static IFileSystemCommand BuildCommand(ResolvedCommand command)
     {
         var arguments = ArgumentParser.Parse(command.Registration.Definition, command.Tokens);
-        return new ParsedCommand(command.Registration, arguments);
-    }
-
-    private static IFileSystemCommand CreateCommand(ParsedCommand command)
-    {
-        return command.Registration.Create(command.Arguments);
+        return command.Registration.Create(arguments);
     }
 }

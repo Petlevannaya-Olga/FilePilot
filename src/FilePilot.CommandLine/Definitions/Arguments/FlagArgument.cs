@@ -5,7 +5,6 @@ namespace FilePilot.CommandLine.Definitions.Arguments;
 public sealed class FlagArgument<T> : ArgumentDefinition<T>, IFlagArgumentDefinition
 {
     public string FlagName { get; }
-    public bool IsRequired => DefaultValue is null;
     public IArgumentValue? DefaultValue { get; }
 
     internal FlagArgument(

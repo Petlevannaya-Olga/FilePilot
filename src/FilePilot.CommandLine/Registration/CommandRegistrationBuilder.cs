@@ -20,7 +20,7 @@ public sealed class CommandRegistrationBuilder
         ValidateNameParts(_nameParts);
     }
 
-    public CommandRegistrationBuilder Add<T>(PositionalArgument<T> argument)
+    private CommandRegistrationBuilder Add<T>(PositionalArgument<T> argument)
     {
         ArgumentNullException.ThrowIfNull(argument);
         ValidateArgumentName(argument);
@@ -30,7 +30,7 @@ public sealed class CommandRegistrationBuilder
         return this;
     }
 
-    public CommandRegistrationBuilder Add<T>(FlagArgument<T> argument)
+    private CommandRegistrationBuilder Add<T>(FlagArgument<T> argument)
     {
         ArgumentNullException.ThrowIfNull(argument);
         ValidateArgumentName(argument);

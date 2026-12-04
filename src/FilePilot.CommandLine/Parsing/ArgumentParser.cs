@@ -122,15 +122,9 @@ public sealed class ArgumentParser
             if (_values.ContainsKey(flag))
                 continue;
 
-            if (flag.IsRequired)
-            {
-                throw new MissingArgumentException(
-                    $"Не указан обязательный флаг '{flag.FlagName}'.");
-            }
-
             var defaultValue = flag.DefaultValue
-                ?? throw new InvalidOperationException(
-                    $"Не задано значение по умолчанию для необязательного аргумента '{flag.Name}'.");
+                ?? throw new MissingArgumentException(
+                    $"Не указан обязательный флаг '{flag.FlagName}'.");
 
             _values.Add(flag, defaultValue);
         }

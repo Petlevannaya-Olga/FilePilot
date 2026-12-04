@@ -6,7 +6,5 @@ public interface IFlagArgumentDefinition : IArgumentDefinition
 {
     string FlagName { get; }
 
-    bool IsRequired { get; }
-
     IArgumentValue? DefaultValue { get; }
 }
