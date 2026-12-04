@@ -1,4 +1,3 @@
-using FilePilot.CommandLine.Parsing;
 using FilePilot.CommandLine.Parsing.Arguments;
 
 namespace FilePilot.CommandLine.Registration;
