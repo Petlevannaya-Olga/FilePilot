@@ -16,8 +16,7 @@ internal sealed class Pipeline<TInput, TOutput>
 
         var previous = _execute;
 
-        return new Pipeline<TInput, TNext>(
-            input => next(previous(input)));
+        return new Pipeline<TInput, TNext>(input => next(previous(input)));
     }
 
     public TOutput Execute(TInput input)

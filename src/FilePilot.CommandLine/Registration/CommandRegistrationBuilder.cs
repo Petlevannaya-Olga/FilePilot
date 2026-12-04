@@ -5,116 +5,110 @@ using FilePilot.Core.Commands;
 
 namespace FilePilot.CommandLine.Registration;
 
-public sealed class CommandRegistrationBuilder
+public static class CommandRegistrationBuilder
+{
+    public static CommandRegistrationBuilder<Func<ParsedArguments, IFileSystemCommand>> For(
+        string name,
+        Func<IFileSystemCommand> creator)
+    {
+        ArgumentNullException.ThrowIfNull(creator);
+
+        return new(name, _ => creator());
+    }
+
+    public static CommandRegistrationBuilder<
+        ArgumentBinder<T, Func<ParsedArguments, IFileSystemCommand>>> For<T>(
+        string name,
+        Func<T, IFileSystemCommand> creator)
+    {
+        ArgumentNullException.ThrowIfNull(creator);
+
+        return new(name, read => args => creator(read(args)));
+    }
+
+    public static CommandRegistrationBuilder<
+        ArgumentBinder<T1, ArgumentBinder<T2, Func<ParsedArguments, IFileSystemCommand>>>> For<T1, T2>(
+        string name,
+        Func<T1, T2, IFileSystemCommand> creator)
+    {
+        ArgumentNullException.ThrowIfNull(creator);
+
+        return new(name, readFirst => readSecond => args =>
+            creator(readFirst(args), readSecond(args)));
+    }
+
+    public static CommandRegistrationBuilder<
+        ArgumentBinder<T1, ArgumentBinder<T2, ArgumentBinder<T3,
+            Func<ParsedArguments, IFileSystemCommand>>>>> For<T1, T2, T3>(
+        string name,
+        Func<T1, T2, T3, IFileSystemCommand> creator)
+    {
+        ArgumentNullException.ThrowIfNull(creator);
+
+        return new(name, readFirst => readSecond => readThird => args =>
+            creator(readFirst(args), readSecond(args), readThird(args)));
+    }
+}
+
+public sealed class CommandRegistrationBuilder<TPending>
 {
     private readonly string[] _nameParts;
-    private readonly List<IArgumentDefinition> _positionals = [];
-    private readonly List<IFlagArgumentDefinition> _flags = [];
+    private readonly IArgumentDefinition[] _positionals;
+    private readonly IFlagArgumentDefinition[] _flags;
 
-    public CommandRegistrationBuilder(string name)
+    internal TPending Pending { get; }
+
+    internal CommandRegistrationBuilder(string name, TPending pending)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
         _nameParts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-
         ValidateNameParts(_nameParts);
+
+        _positionals = [];
+        _flags = [];
+        Pending = pending;
     }
 
-    private CommandRegistrationBuilder Add<T>(PositionalArgument<T> argument)
+    private CommandRegistrationBuilder(
+        string[] nameParts,
+        IArgumentDefinition[] positionals,
+        IFlagArgumentDefinition[] flags,
+        TPending pending)
     {
-        ArgumentNullException.ThrowIfNull(argument);
-        ValidateArgumentName(argument);
-
-        _positionals.Add(argument);
-
-        return this;
+        _nameParts = nameParts;
+        _positionals = positionals;
+        _flags = flags;
+        Pending = pending;
     }
 
-    private CommandRegistrationBuilder Add<T>(FlagArgument<T> argument)
+    internal CommandRegistrationBuilder<TNext> Append<TNext>(
+        IArgumentDefinition argument,
+        TNext next)
     {
-        ArgumentNullException.ThrowIfNull(argument);
         ValidateArgumentName(argument);
 
-        foreach (var existing in _flags)
+        if (argument is IFlagArgumentDefinition flag)
         {
-            if (string.Equals(existing.FlagName, argument.FlagName, StringComparison.Ordinal))
-            {
-                throw new ArgumentException(
-                    $"Флаг '{argument.FlagName}' уже добавлен.",
-                    nameof(argument));
-            }
+            ValidateFlagName(flag);
+
+            return new CommandRegistrationBuilder<TNext>(
+                _nameParts,
+                _positionals,
+                [.. _flags, flag],
+                next);
         }
 
-        _flags.Add(argument);
-
-        return this;
-    }
-
-    public CommandRegistrationBuilder Required(
-        string name,
-        out PositionalArgument<string> argument)
-    {
-        return Required(name, static value => value, out argument);
-    }
-
-    public CommandRegistrationBuilder Required<T>(
-        string name,
-        Func<string, T> converter,
-        out PositionalArgument<T> argument)
-    {
-        argument = new PositionalArgument<T>(name, converter);
-        return Add(argument);
-    }
-
-    public CommandRegistrationBuilder RequiredFlag(
-        string flag,
-        out FlagArgument<string> argument,
-        string? name = null)
-    {
-        return RequiredFlag(flag, static value => value, out argument, name);
-    }
-
-    public CommandRegistrationBuilder RequiredFlag<T>(
-        string flag,
-        Func<string, T> converter,
-        out FlagArgument<T> argument,
-        string? name = null)
-    {
-        argument = new FlagArgument<T>(name ?? flag, flag, converter);
-        return Add(argument);
-    }
-
-    public CommandRegistrationBuilder OptionalFlag(
-        string flag,
-        string defaultValue,
-        out FlagArgument<string> argument,
-        string? name = null)
-    {
-        return OptionalFlag(flag, static value => value, defaultValue, out argument, name);
-    }
-
-    public CommandRegistrationBuilder OptionalFlag<T>(
-        string flag,
-        Func<string, T> converter,
-        T defaultValue,
-        out FlagArgument<T> argument,
-        string? name = null)
-    {
-        argument = new FlagArgument<T>(name ?? flag, flag, converter, defaultValue);
-        return Add(argument);
-    }
-
-    public CommandRegistration Build(
-        Func<ParsedArguments, IFileSystemCommand> factory)
-    {
-        ArgumentNullException.ThrowIfNull(factory);
-
-        var definition = new CommandDefinition(
+        return new CommandRegistrationBuilder<TNext>(
             _nameParts,
-            _positionals,
-            _flags);
+            [.. _positionals, argument],
+            _flags,
+            next);
+    }
 
-        return new CommandRegistration(definition, factory);
+    internal CommandDefinition CreateDefinition()
+    {
+        return new CommandDefinition(_nameParts, _positionals, _flags);
     }
 
     private static void ValidateNameParts(string[] nameParts)
@@ -147,17 +141,37 @@ public sealed class CommandRegistrationBuilder
 
     private void ValidateArgumentName(IArgumentDefinition argument)
     {
-        var positionalExists = _positionals.Exists(existing =>
-            string.Equals(existing.Name, argument.Name, StringComparison.Ordinal));
-
-        var flagExists = _flags.Exists(existing =>
-            string.Equals(existing.Name, argument.Name, StringComparison.Ordinal));
-
-        if (positionalExists || flagExists)
+        foreach (var existing in _positionals)
         {
-            throw new ArgumentException(
-                $"Аргумент '{argument.Name}' уже добавлен.",
-                nameof(argument));
+            if (string.Equals(existing.Name, argument.Name, StringComparison.Ordinal))
+            {
+                throw new ArgumentException(
+                    $"Аргумент '{argument.Name}' уже добавлен.",
+                    nameof(argument));
+            }
+        }
+
+        foreach (var existing in _flags)
+        {
+            if (string.Equals(existing.Name, argument.Name, StringComparison.Ordinal))
+            {
+                throw new ArgumentException(
+                    $"Аргумент '{argument.Name}' уже добавлен.",
+                    nameof(argument));
+            }
+        }
+    }
+
+    private void ValidateFlagName(IFlagArgumentDefinition flag)
+    {
+        foreach (var existing in _flags)
+        {
+            if (string.Equals(existing.FlagName, flag.FlagName, StringComparison.Ordinal))
+            {
+                throw new ArgumentException(
+                    $"Флаг '{flag.FlagName}' уже добавлен.",
+                    nameof(flag));
+            }
         }
     }
 }

@@ -17,12 +17,11 @@ public static class StandardCommandRegistrations
 
     private static CommandRegistration CreateConnect(FileSystemFactoryRegistry fileSystems)
     {
-        return new CommandRegistrationBuilder("connect")
-            .Required("Address", out var address)
-            .OptionalFlag("-m", "local", out var mode, name: "Mode")
-            .Build(args => new ConnectFileSystemCommand(
-                args.Get(address),
-                args.Get(mode),
-                fileSystems));
+        return CommandRegistrationBuilder
+            .For("connect", (string address, string mode) =>
+                new ConnectFileSystemCommand(address, mode, fileSystems))
+            .Required("Address")
+            .OptionalFlag("-m", "local", name: "Mode")
+            .Build();
     }
 }

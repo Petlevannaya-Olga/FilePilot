@@ -1,3 +1,4 @@
+using FilePilot.CommandLine.Definitions.Arguments;
 using System.Globalization;
 using FilePilot.CommandLine.Registration;
 using FilePilot.CommandLine.Exceptions;
@@ -13,16 +14,22 @@ public sealed class ArgumentValueTests
     public void Parse_PreservesDifferentValueTypes_AndConvertsOnlyOnce()
     {
         var calls = 0;
-        var definition = new CommandRegistrationBuilder("test")
-            .Required("Address", out var address)
+        var definition = CommandRegistrationBuilder
+            .For("test", (string ignoredAddress, int ignoredDepth, bool ignoredRecursive) =>
+                throw new InvalidOperationException("Создание команды не входит в этот тест."))
+            .Required("Address")
             .RequiredFlag("-d", text =>
             {
                 calls++;
                 return int.Parse(text, CultureInfo.InvariantCulture);
-            }, out var depth)
-            .RequiredFlag("-r", bool.Parse, out var recursive)
-            .Build(_ => throw new InvalidOperationException("Создание команды не входит в этот тест."))
+            })
+            .RequiredFlag("-r", bool.Parse)
+            .Build()
             .Definition;
+
+        var address = Assert.IsType<PositionalArgument<string>>(definition.Positionals[0]);
+        var depth = Assert.IsType<FlagArgument<int>>(definition.Flags["-d"]);
+        var recursive = Assert.IsType<FlagArgument<bool>>(definition.Flags["-r"]);
 
         var parsed = ArgumentParser.Parse(definition,
             Tokenizer.Tokenize("test C:/Work -d 3 -r true"));
@@ -39,15 +46,20 @@ public sealed class ArgumentValueTests
     public void Parse_UsesTypedDefaults_IncludingNull_WithoutConversion()
     {
         var calls = 0;
-        var definition = new CommandRegistrationBuilder("test")
+        var definition = CommandRegistrationBuilder
+            .For("test", (int ignoredDepth, string? ignoredMode) =>
+                throw new InvalidOperationException("Создание команды не входит в этот тест."))
             .OptionalFlag("-d", text =>
             {
                 calls++;
                 return int.Parse(text, CultureInfo.InvariantCulture);
-            }, 5, out var depth)
-            .OptionalFlag<string?>("-m", text => text, null, out var mode)
-            .Build(_ => throw new InvalidOperationException("Создание команды не входит в этот тест."))
+            }, 5)
+            .OptionalFlag("-m", static text => (string?)text, (string?)null)
+            .Build()
             .Definition;
+
+        var depth = Assert.IsType<FlagArgument<int>>(definition.Flags["-d"]);
+        var mode = Assert.IsType<FlagArgument<string?>>(definition.Flags["-m"]);
 
         var parsed = ArgumentParser.Parse(definition, Tokenizer.Tokenize("test"));
 
@@ -67,11 +79,15 @@ public sealed class ArgumentValueTests
     [Fact]
     public void Parse_PreservesCustomValueType()
     {
-        var definition = new CommandRegistrationBuilder("test")
+        var definition = CommandRegistrationBuilder
+            .For("test", (DateOnly ignoredDate) =>
+                throw new InvalidOperationException("Создание команды не входит в этот тест."))
             .Required("Date", text =>
-                DateOnly.ParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture), out var date)
-            .Build(_ => throw new InvalidOperationException("Создание команды не входит в этот тест."))
+                DateOnly.ParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture))
+            .Build()
             .Definition;
+
+        var date = Assert.IsType<PositionalArgument<DateOnly>>(definition.Positionals[0]);
 
         var parsed = ArgumentParser.Parse(definition,
             Tokenizer.Tokenize("test 2026-12-02"));
@@ -82,10 +98,12 @@ public sealed class ArgumentValueTests
     [Fact]
     public void Parse_RejectsInvalidValueBeforeGet()
     {
-        var definition = new CommandRegistrationBuilder("test")
+        var definition = CommandRegistrationBuilder
+            .For("test", (int ignoredDepth) =>
+                throw new InvalidOperationException("Создание команды не входит в этот тест."))
             .RequiredFlag("-d", text =>
-                int.Parse(text, CultureInfo.InvariantCulture), out _)
-            .Build(_ => throw new InvalidOperationException("Создание команды не входит в этот тест."))
+                int.Parse(text, CultureInfo.InvariantCulture))
+            .Build()
             .Definition;
 
         var exception = Assert.Throws<InvalidArgumentException>(() =>
@@ -97,16 +115,24 @@ public sealed class ArgumentValueTests
     [Fact]
     public void Get_RejectsDefinitionFromAnotherCommand()
     {
-        var definition = new CommandRegistrationBuilder("test")
-            .Required("Address", out var address)
-            .Build(_ => throw new InvalidOperationException("Создание команды не входит в этот тест."))
+        var definition = CommandRegistrationBuilder
+            .For("test", (string ignoredAddress) =>
+                throw new InvalidOperationException("Создание команды не входит в этот тест."))
+            .Required("Address")
+            .Build()
             .Definition;
 
         var parsed = ArgumentParser.Parse(definition,
             Tokenizer.Tokenize("test C:/Work"));
 
-        new CommandRegistrationBuilder("other")
-            .Required("Address", out var otherAddress);
+        var otherDefinition = CommandRegistrationBuilder
+            .For("other", (string ignoredAddress) =>
+                throw new InvalidOperationException("Создание команды не входит в этот тест."))
+            .Required("Address")
+            .Build()
+            .Definition;
+
+        var otherAddress = Assert.IsType<PositionalArgument<string>>(otherDefinition.Positionals[0]);
 
         Assert.Throws<InvalidOperationException>(() => parsed.Get(otherAddress));
     }

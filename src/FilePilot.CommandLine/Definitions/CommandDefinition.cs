@@ -18,7 +18,6 @@ public sealed class CommandDefinition
         NameParts = Array.AsReadOnly(nameParts);
         Name = string.Join(' ', NameParts);
         Positionals = Array.AsReadOnly(positionals.ToArray());
-        Flags = new ReadOnlyDictionary<string, IFlagArgumentDefinition>(
-            flags.ToDictionary(flag => flag.FlagName, StringComparer.Ordinal));
+        Flags = new ReadOnlyDictionary<string, IFlagArgumentDefinition>(flags.ToDictionary(flag => flag.FlagName, StringComparer.Ordinal));
     }
 }
