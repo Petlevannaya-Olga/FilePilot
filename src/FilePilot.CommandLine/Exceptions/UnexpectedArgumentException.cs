@@ -11,4 +11,8 @@ public sealed class UnexpectedArgumentException : CommandParsingException
         : base(message, innerException)
     {
     }
+
+    private UnexpectedArgumentException()
+    {
+    }
 }

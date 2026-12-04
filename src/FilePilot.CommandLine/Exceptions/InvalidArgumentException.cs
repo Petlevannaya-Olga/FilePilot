@@ -11,4 +11,8 @@ public sealed class InvalidArgumentException : CommandParsingException
         : base(message, innerException)
     {
     }
+
+    private InvalidArgumentException()
+    {
+    }
 }

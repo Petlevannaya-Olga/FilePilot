@@ -82,7 +82,9 @@ public sealed class CommandRegistrationBuilder<TPending>
         }
     }
 
+#pragma warning disable CA1859
     private void ValidateArgument(IArgument argument)
+#pragma warning restore CA1859
     {
         foreach (var existing in _arguments)
         {
