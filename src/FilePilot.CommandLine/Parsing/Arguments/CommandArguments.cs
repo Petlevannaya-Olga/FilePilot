@@ -2,11 +2,11 @@ using FilePilot.CommandLine.Definitions.Arguments;
 
 namespace FilePilot.CommandLine.Parsing.Arguments;
 
-public sealed class ParsedArguments
+public sealed class CommandArguments
 {
     private readonly Dictionary<IArgument, IArgumentValue> _values;
 
-    internal ParsedArguments(Dictionary<IArgument, IArgumentValue> values)
+    internal CommandArguments(Dictionary<IArgument, IArgumentValue> values)
     {
         ArgumentNullException.ThrowIfNull(values);
 

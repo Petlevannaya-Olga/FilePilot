@@ -1,4 +1,6 @@
 using FilePilot.CommandLine.Parsing.Arguments;
+using FilePilot.CommandLine.Pipelines;
+using FilePilot.CommandLine.Registration;
 using FilePilot.CommandLine.Tokenization;
 using FilePilot.Core.Commands;
 
@@ -6,17 +8,23 @@ namespace FilePilot.CommandLine.Parsing;
 
 public sealed class CommandParser
 {
-    private readonly CommandResolver _resolver;
     private readonly Pipeline<string, IFileSystemCommand> _pipeline;
 
-    public CommandParser(CommandResolver resolver)
+    private CommandParser(Pipeline<string, IFileSystemCommand> pipeline)
+    {
+        _pipeline = pipeline;
+    }
+
+    public static CommandParser Create(CommandResolver resolver)
     {
         ArgumentNullException.ThrowIfNull(resolver);
-        _resolver = resolver;
 
-        _pipeline = new Pipeline<string, IReadOnlyList<Token>>(Tokenizer.Tokenize)
-            .Then(ResolveCommand)
+        var pipeline = Pipeline<string>
+            .From(Tokenizer.Tokenize)
+            .Then(tokens => ResolveCommand(resolver, tokens))
             .Then(BuildCommand);
+
+        return new CommandParser(pipeline);
     }
 
     public IFileSystemCommand Parse(string input)
@@ -24,9 +32,11 @@ public sealed class CommandParser
         return _pipeline.Execute(input);
     }
 
-    private ResolvedCommand ResolveCommand(IReadOnlyList<Token> tokens)
+    private static ResolvedCommand ResolveCommand(
+        CommandResolver resolver,
+        IReadOnlyList<Token> tokens)
     {
-        var registration = _resolver.Resolve(tokens);
+        var registration = resolver.Resolve(tokens);
         return new ResolvedCommand(registration, tokens);
     }
 
@@ -34,5 +44,14 @@ public sealed class CommandParser
     {
         var arguments = ArgumentParser.Parse(command.Registration.Definition, command.Tokens);
         return command.Registration.Create(arguments);
+    }
+
+    private readonly struct ResolvedCommand(
+        CommandRegistration registration,
+        IReadOnlyList<Token> tokens)
+    {
+        public CommandRegistration Registration { get; } = registration;
+
+        public IReadOnlyList<Token> Tokens { get; } = tokens;
     }
 }

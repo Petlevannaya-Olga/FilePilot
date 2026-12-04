@@ -21,7 +21,7 @@ public static class CompositionRoot
         StandardCommandRegistrations.Register(commands, fileSystems);
 
         var resolver = new CommandResolver(commands.Registrations);
-        var parser = new CommandParser(resolver);
+        var parser = CommandParser.Create(resolver);
         return new ConsoleApplication(parser, input, output, error, showInteractiveUi);
     }
 }

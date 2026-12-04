@@ -65,7 +65,7 @@ public static class CommandRegistrationBuilderExtensions
     }
 
     public static CommandRegistration Build(
-        this CommandRegistrationBuilder<Func<ParsedArguments, IFileSystemCommand>> builder)
+        this CommandRegistrationBuilder<Func<CommandArguments, IFileSystemCommand>> builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
 

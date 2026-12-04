@@ -1,5 +1,4 @@
 using FilePilot.CommandLine.Definitions;
-using FilePilot.CommandLine.Parsing;
 using FilePilot.CommandLine.Parsing.Arguments;
 using FilePilot.Core.Commands;
 
@@ -7,13 +6,13 @@ namespace FilePilot.CommandLine.Registration;
 
 public sealed class CommandRegistration
 {
-    private readonly Func<ParsedArguments, IFileSystemCommand> _factory;
+    private readonly Func<CommandArguments, IFileSystemCommand> _factory;
 
     public CommandDefinition Definition { get; }
 
     internal CommandRegistration(
         CommandDefinition definition,
-        Func<ParsedArguments, IFileSystemCommand> factory)
+        Func<CommandArguments, IFileSystemCommand> factory)
     {
         ArgumentNullException.ThrowIfNull(definition);
         ArgumentNullException.ThrowIfNull(factory);
@@ -22,7 +21,7 @@ public sealed class CommandRegistration
         _factory = factory;
     }
 
-    internal IFileSystemCommand Create(ParsedArguments arguments)
+    internal IFileSystemCommand Create(CommandArguments arguments)
     {
         ArgumentNullException.ThrowIfNull(arguments);
 

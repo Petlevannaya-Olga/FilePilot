@@ -1,6 +1,5 @@
 using FilePilot.CommandLine.Definitions;
 using FilePilot.CommandLine.Definitions.Arguments;
-using FilePilot.CommandLine.Parsing;
 using FilePilot.CommandLine.Parsing.Arguments;
 using FilePilot.Core.Commands;
 
@@ -8,7 +7,7 @@ namespace FilePilot.CommandLine.Registration;
 
 public static class CommandRegistrationBuilder
 {
-    public static CommandRegistrationBuilder<Func<ParsedArguments, IFileSystemCommand>> For(
+    public static CommandRegistrationBuilder<Func<CommandArguments, IFileSystemCommand>> For(
         string name,
         Func<IFileSystemCommand> creator)
     {
@@ -18,7 +17,7 @@ public static class CommandRegistrationBuilder
     }
 
     public static CommandRegistrationBuilder<
-        ArgumentBinder<T, Func<ParsedArguments, IFileSystemCommand>>> For<T>(
+        ArgumentBinder<T, Func<CommandArguments, IFileSystemCommand>>> For<T>(
         string name,
         Func<T, IFileSystemCommand> creator)
     {
@@ -28,7 +27,7 @@ public static class CommandRegistrationBuilder
     }
 
     public static CommandRegistrationBuilder<
-        ArgumentBinder<T1, ArgumentBinder<T2, Func<ParsedArguments, IFileSystemCommand>>>> For<T1, T2>(
+        ArgumentBinder<T1, ArgumentBinder<T2, Func<CommandArguments, IFileSystemCommand>>>> For<T1, T2>(
         string name,
         Func<T1, T2, IFileSystemCommand> creator)
     {
@@ -40,7 +39,7 @@ public static class CommandRegistrationBuilder
 
     public static CommandRegistrationBuilder<
         ArgumentBinder<T1, ArgumentBinder<T2, ArgumentBinder<T3,
-            Func<ParsedArguments, IFileSystemCommand>>>>> For<T1, T2, T3>(
+            Func<CommandArguments, IFileSystemCommand>>>>> For<T1, T2, T3>(
         string name,
         Func<T1, T2, T3, IFileSystemCommand> creator)
     {

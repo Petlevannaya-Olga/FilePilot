@@ -32,7 +32,7 @@ public sealed class ArgumentParser
         _values = new Dictionary<IArgument, IArgumentValue>();
     }
 
-    public static ParsedArguments Parse(
+    public static CommandArguments Parse(
         CommandDefinition definition,
         IReadOnlyList<Token> tokens)
     {
@@ -132,10 +132,10 @@ public sealed class ArgumentParser
         return this;
     }
 
-    private ParsedArguments Build()
+    private CommandArguments Build()
     {
         // Передаём словарь результату. После Build парсер больше не используется.
-        return new ParsedArguments(_values);
+        return new CommandArguments(_values);
     }
 
     private static bool LooksLikeFlag(Token token)

@@ -83,7 +83,7 @@ public sealed class CommandRegistrationBuilderTests
         var registry = new CommandRegistry();
         registry.Register(registration);
 
-        return new CommandParser(new CommandResolver(registry.Registrations));
+        return CommandParser.Create(new CommandResolver(registry.Registrations));
     }
 
     private sealed class TestCommand(string path, int depth, bool recursive) : IFileSystemCommand
