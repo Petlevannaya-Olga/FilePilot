@@ -1,4 +1,4 @@
-namespace FilePilot.CommandLine.Definitions.Arguments;
+namespace FilePilot.CommandLine.Arguments;
 
 public sealed class PositionalArgument<T> : Argument<T>
 {

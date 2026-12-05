@@ -1,4 +1,3 @@
-using FilePilot.CommandLine.Parsing.Arguments;
 using FilePilot.CommandLine.Pipelines;
 using FilePilot.CommandLine.Registration;
 using FilePilot.CommandLine.Tokenization;

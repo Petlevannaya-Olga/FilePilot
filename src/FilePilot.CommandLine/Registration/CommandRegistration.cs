@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
-using FilePilot.CommandLine.Definitions.Arguments;
-using FilePilot.CommandLine.Parsing.Arguments;
+using FilePilot.CommandLine.Arguments;
 using FilePilot.Core.Commands;
 
 namespace FilePilot.CommandLine.Registration;

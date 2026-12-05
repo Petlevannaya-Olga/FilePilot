@@ -1,6 +1,4 @@
-using FilePilot.CommandLine.Parsing.Arguments;
-
-namespace FilePilot.CommandLine.Definitions.Arguments;
+namespace FilePilot.CommandLine.Arguments;
 
 public interface IFlagArgument : IArgument
 {

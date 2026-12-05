@@ -1,9 +1,9 @@
-using FilePilot.CommandLine.Registration;
-using FilePilot.CommandLine.Definitions.Arguments;
+using FilePilot.CommandLine.Arguments;
 using FilePilot.CommandLine.Exceptions;
+using FilePilot.CommandLine.Registration;
 using FilePilot.CommandLine.Tokenization;
 
-namespace FilePilot.CommandLine.Parsing.Arguments;
+namespace FilePilot.CommandLine.Parsing;
 
 public sealed class ArgumentParser
 {
