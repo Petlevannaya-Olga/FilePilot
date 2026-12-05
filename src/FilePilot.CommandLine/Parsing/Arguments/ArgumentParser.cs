@@ -45,18 +45,22 @@ public sealed class ArgumentParser
 
     private ArgumentParser ReadTokens()
     {
-        for (var i = _registration.NameParts.Count; i < _tokens.Count; i++)
+        var i = _registration.NameParts.Count;
+
+        while (i < _tokens.Count)
         {
             var token = _tokens[i];
 
             if (LooksLikeFlag(token))
             {
                 ParseFlag(i);
-                i++;
-                continue;
+                i += 2; // Флаг занимает два токена (флаг и его значение)
             }
-
-            ParsePositional(token);
+            else
+            {
+                ParsePositional(token);
+                i++;
+            }
         }
 
         return this;
@@ -66,8 +70,7 @@ public sealed class ArgumentParser
     {
         if (_positionalIndex == _registration.Positionals.Count)
         {
-            throw new UnexpectedArgumentException(
-                $"Лишний аргумент '{token.Value}'.");
+            throw new UnexpectedArgumentException($"Лишний аргумент '{token.Value}'.");
         }
 
         var argument = _registration.Positionals[_positionalIndex];
@@ -81,20 +84,17 @@ public sealed class ArgumentParser
 
         if (!_registration.Flags.TryGetValue(token.Value, out var flag))
         {
-            throw new UnknownFlagException(
-                $"Неизвестный флаг '{token.Value}' команды '{_registration.Name}'.");
+            throw new UnknownFlagException($"Неизвестный флаг '{token.Value}' команды '{_registration.Name}'.");
         }
 
         if (_values.ContainsKey(flag))
         {
-            throw new DuplicateFlagException(
-                $"Флаг '{token.Value}' указан повторно.");
+            throw new DuplicateFlagException($"Флаг '{token.Value}' указан повторно.");
         }
 
-        if (index + 1 == _tokens.Count || LooksLikeFlag(_tokens[index + 1]))
+        if (index == _tokens.Count - 1 || LooksLikeFlag(_tokens[index + 1]))
         {
-            throw new MissingArgumentException(
-                $"Не указано значение флага '{token.Value}'.");
+            throw new MissingArgumentException($"Не указано значение флага '{token.Value}'.");
         }
 
         var value = _tokens[index + 1].Value;
@@ -142,7 +142,9 @@ public sealed class ArgumentParser
     {
         var value = token.Value;
 
-        return !token.IsQuoted && value.Length >= 2 && value[0] == '-' &&
-               (char.IsAsciiLetter(value[1]) || value[1] == '-');
+        if (token.IsQuoted || value.Length < 2 || value[0] != '-')
+            return false;
+
+        return char.IsAsciiLetter(value[1]) || value[1] == '-';
     }
 }

@@ -10,7 +10,7 @@ public abstract class Argument<T> : IArgument
 
     public string Name { get; }
 
-    private protected Argument(
+    protected Argument(
         string name,
         Func<string, T> converter)
     {
@@ -28,9 +28,9 @@ public abstract class Argument<T> : IArgument
             return new ArgumentValue<T>(_converter(input));
         }
         catch (Exception ex) when (ex is InvalidVirtualPathException
-                                   or InvalidFileNameException
-                                   or FormatException
-                                   or OverflowException)
+                                       or InvalidFileNameException
+                                       or FormatException
+                                       or OverflowException)
         {
             throw new InvalidArgumentException($"Некорректный аргумент '{Name}': {ex.Message}", ex);
         }

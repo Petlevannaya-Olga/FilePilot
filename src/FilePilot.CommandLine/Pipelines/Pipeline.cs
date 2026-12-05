@@ -2,8 +2,7 @@ namespace FilePilot.CommandLine.Pipelines;
 
 internal static class Pipeline<TInput>
 {
-    public static Pipeline<TInput, TOutput> From<TOutput>(
-        Func<TInput, TOutput> step)
+    public static Pipeline<TInput, TOutput> From<TOutput>(Func<TInput, TOutput> step)
     {
         return new Pipeline<TInput, TOutput>(step);
     }

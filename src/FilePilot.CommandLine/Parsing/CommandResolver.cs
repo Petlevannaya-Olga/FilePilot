@@ -19,36 +19,61 @@ public sealed class CommandResolver
         if (tokens.Count == 0)
             throw new UnknownCommandException("Не указано имя команды.");
 
-        var longestPrefix = 0;
+        var longestMatchedPrefix = 0;
 
         foreach (var registration in _registrations)
         {
-            var nameParts = registration.NameParts;
-            var matched = 0;
+            var matchedCount = CountMatchedParts(registration, tokens);
 
-            while (matched < nameParts.Count && matched < tokens.Count &&
-                   !tokens[matched].IsQuoted &&
-                   string.Equals(nameParts[matched], tokens[matched].Value, StringComparison.Ordinal))
-            {
-                matched++;
-            }
-
-            if (matched == nameParts.Count)
+            if (matchedCount == registration.NameParts.Count)
                 return registration;
 
-            longestPrefix = Math.Max(longestPrefix, matched);
+            longestMatchedPrefix = Math.Max(
+                longestMatchedPrefix, matchedCount);
         }
 
-        // В сообщении об ошибке сохраняем только распознанный префикс
-        // и первый токен, на котором распознавание остановилось.
-        if (longestPrefix < tokens.Count && tokens[longestPrefix].IsQuoted)
+        if (longestMatchedPrefix < tokens.Count)
         {
-            throw new UnknownCommandException(
-                $"Часть имени команды в позиции {tokens[longestPrefix].Position} не должна быть заключена в кавычки.");
+            var unmatchedToken = tokens[longestMatchedPrefix];
+
+            if (unmatchedToken.IsQuoted)
+            {
+                throw new UnknownCommandException(
+                    $"Часть имени команды в позиции {unmatchedToken.Position} " +
+                    "не должна быть заключена в кавычки.");
+            }
         }
 
-        var name = string.Join(' ', tokens.Take(Math.Min(longestPrefix + 1, tokens.Count))
+        var count = Math.Min(longestMatchedPrefix + 1, tokens.Count);
+
+        var name = string.Join(' ', tokens
+            .Take(count)
             .Select(token => token.Value));
+
         throw new UnknownCommandException($"Неизвестная или неполная команда: '{name}'.");
+    }
+
+    private static int CountMatchedParts(
+        CommandRegistration registration,
+        IReadOnlyList<Token> tokens)
+    {
+        var nameParts = registration.NameParts;
+        var count = Math.Min(nameParts.Count, tokens.Count);
+        var matchedCount = 0;
+
+        for (var i = 0; i < count; i++)
+        {
+            var token = tokens[i];
+
+            if (token.IsQuoted)
+                break;
+
+            if (!string.Equals(nameParts[i], token.Value, StringComparison.Ordinal))
+                break;
+
+            matchedCount++;
+        }
+
+        return matchedCount;
     }
 }
