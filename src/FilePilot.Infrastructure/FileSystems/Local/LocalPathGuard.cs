@@ -13,12 +13,20 @@ internal sealed class LocalPathGuard
 
     public string Root { get; }
 
-    public LocalPathGuard(string root)
+    private LocalPathGuard(string root)
     {
         Root = root;
     }
 
-    public void ValidateConnectionRoot()
+    public static LocalPathGuard CreateValidated(string root)
+    {
+        var guard = new LocalPathGuard(root);
+        guard.ValidateConnectionRoot();
+
+        return guard;
+    }
+
+    private void ValidateConnectionRoot()
     {
         // Root уже нормализован фабрикой из абсолютного пути.
         var volume = Path.GetPathRoot(Root)!;

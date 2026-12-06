@@ -36,8 +36,7 @@ public sealed class LocalFileSystemFactory : IFileSystemFactory
         {
             var root = NormalizeAddress(address);
 
-            var guard = new LocalPathGuard(root);
-            guard.ValidateConnectionRoot();
+            var guard = LocalPathGuard.CreateValidated(root);
 
             return new LocalFileSystem(guard);
         }
