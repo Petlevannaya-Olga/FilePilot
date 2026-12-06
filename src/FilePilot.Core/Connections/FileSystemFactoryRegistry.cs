@@ -30,7 +30,6 @@ public sealed class FileSystemFactoryRegistry
 
         return _factories.TryGetValue(mode, out var factory)
             ? factory
-            : throw new UnsupportedFileSystemException(
-                $"Неизвестный режим файловой системы: '{mode}'.");
+            : throw new UnsupportedFileSystemException($"Неизвестный режим файловой системы: '{mode}'.");
     }
 }

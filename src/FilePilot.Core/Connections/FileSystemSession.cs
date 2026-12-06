@@ -17,8 +17,7 @@ public sealed class FileSystemSession : IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
 
-        return _activeConnection ?? throw new NotConnectedException(
-            "Файловая система не подключена.");
+        return _activeConnection ?? throw new NotConnectedException("Файловая система не подключена.");
     }
 
     public void Connect(
@@ -34,8 +33,7 @@ public sealed class FileSystemSession : IDisposable
         var previous = _activeConnection;
         _activeConnection = next;
 
-        DisposeConnection(previous,
-            "Новое подключение установлено, но не удалось освободить прежнюю файловую систему.");
+        DisposeConnection(previous, "Новое подключение установлено, но не удалось освободить прежнюю файловую систему.");
     }
 
     public void Disconnect()
@@ -43,8 +41,7 @@ public sealed class FileSystemSession : IDisposable
         var old = GetRequiredConnection();
         _activeConnection = null;
 
-        DisposeConnection(old,
-            "Подключение отключено, но не удалось освободить файловую систему.");
+        DisposeConnection(old, "Подключение отключено, но не удалось освободить файловую систему.");
     }
 
     public void Dispose()
@@ -70,16 +67,14 @@ public sealed class FileSystemSession : IDisposable
 
         if (string.IsNullOrWhiteSpace(address))
         {
-            throw new InvalidConnectionAddressException(
-                "Адрес подключения не должен быть пустым.");
+            throw new InvalidConnectionAddressException("Адрес подключения не должен быть пустым.");
         }
     }
 
     private static FileSystemConnection CreateConnection(
         IFileSystemFactory factory, string address, string mode)
     {
-        var resource = factory.Create(address)
-            ?? throw new InvalidOperationException("Фабрика вернула null.");
+        var resource = factory.Create(address) ?? throw new InvalidOperationException("Фабрика вернула null.");
 
         return new FileSystemConnection(resource, address, mode);
     }

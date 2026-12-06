@@ -33,33 +33,38 @@ public sealed class FileSystemConnection
 
     public AbsoluteVirtualPath Resolve(VirtualPath path)
     {
-        return ResolveCore(path, requireTargetDirectory: false);
+        var resolution = VirtualPathResolver.Resolve(path, CurrentPath);
+
+        EnsureRequiredDirectoriesExist(resolution);
+
+        return resolution.Target;
     }
 
     public void Navigate(VirtualPath path)
     {
-        CurrentPath = ResolveCore(path, requireTargetDirectory: true);
-    }
-
-    private AbsoluteVirtualPath ResolveCore(
-        VirtualPath path,
-        bool requireTargetDirectory)
-    {
         var resolution = VirtualPathResolver.Resolve(path, CurrentPath);
 
-        var required = resolution.RequiredDirectories;
+        EnsureRequiredDirectoriesExist(resolution);
+        EnsureTargetDirectoryExists(resolution);
 
-        foreach (var directory in required)
+        CurrentPath = resolution.Target;
+    }
+
+    private void EnsureRequiredDirectoriesExist(PathResolution resolution)
+    {
+        foreach (var directory in resolution.RequiredDirectories)
         {
             FileSystem.EnsureDirectoryExists(directory);
         }
+    }
 
-        if (requireTargetDirectory &&
-            (required.Count == 0 || required[^1] != resolution.Target))
+    private void EnsureTargetDirectoryExists(PathResolution resolution)
+    {
+        var required = resolution.RequiredDirectories;
+
+        if (required.Count == 0 || required[^1] != resolution.Target)
         {
             FileSystem.EnsureDirectoryExists(resolution.Target);
         }
-
-        return resolution.Target;
     }
 }
