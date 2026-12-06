@@ -12,8 +12,7 @@ public sealed class FileSystemConnection
 
     public string Mode { get; }
 
-    public AbsoluteVirtualPath CurrentPath { get; private set; }
-        = AbsoluteVirtualPath.Root;
+    public AbsoluteVirtualPath CurrentPath { get; private set; } = AbsoluteVirtualPath.Root;
 
     internal FileSystemConnection(
         IFileSystem fileSystem,
@@ -39,8 +38,7 @@ public sealed class FileSystemConnection
         VirtualPath path,
         bool requireTargetDirectory)
     {
-        PathResolution resolution =
-            VirtualPathResolver.Resolve(path, CurrentPath);
+        var resolution = VirtualPathResolver.Resolve(path, CurrentPath);
 
         var required = resolution.RequiredDirectories;
 

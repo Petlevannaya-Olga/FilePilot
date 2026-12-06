@@ -1,13 +1,34 @@
 using FilePilot.Core.Abstractions;
 using FilePilot.Core.Exceptions;
+using FilePilot.Core.Policies.Connections;
 
 namespace FilePilot.Infrastructure.FileSystems.Local;
 
 public sealed class LocalFileSystemFactory : IFileSystemFactory
 {
+    private readonly IConnectionAddressPolicy[] _addressPolicies;
+
+    public LocalFileSystemFactory()
+        : this([])
+    {
+    }
+
+    public LocalFileSystemFactory(IEnumerable<IConnectionAddressPolicy> addressPolicies)
+    {
+        ArgumentNullException.ThrowIfNull(addressPolicies);
+
+        _addressPolicies = addressPolicies.ToArray();
+
+        foreach (var policy in _addressPolicies)
+        {
+            ArgumentNullException.ThrowIfNull(policy);
+        }
+    }
+
     public IFileSystemResource Create(string address)
     {
         ValidateAddress(address);
+        ApplyAddressPolicies(address);
 
         try
         {
@@ -25,6 +46,14 @@ public sealed class LocalFileSystemFactory : IFileSystemFactory
         catch (IOException ex)
         {
             throw new FileSystemOperationException($"Не удалось подключиться к '{address}'.", ex);
+        }
+    }
+
+    private void ApplyAddressPolicies(string address)
+    {
+        foreach (var policy in _addressPolicies)
+        {
+            policy.Validate(address);
         }
     }
 
