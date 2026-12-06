@@ -24,24 +24,14 @@ public sealed class FileSystemSession : IDisposable
         string mode)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        ArgumentNullException.ThrowIfNull(factory);
-        ArgumentException.ThrowIfNullOrWhiteSpace(mode);
-
-        if (string.IsNullOrWhiteSpace(address))
-        {
-            throw new InvalidConnectionAddressException(
-                "Адрес подключения не должен быть пустым.");
-        }
+        ValidateConnectionArguments(factory, address, mode);
 
         // Ошибка создания не меняет прежнее подключение.
-        IFileSystemResource fileSystem = factory.Create(address)
-            ?? throw new InvalidOperationException("Фабрика вернула null.");
+        var next = CreateConnection(factory, address, mode);
+        var previous = _active;
+        _active = next;
 
-        var next = new FileSystemConnection(fileSystem, address, mode);
-        var old = _active;
-        _active = (next, fileSystem);
-
-        DisposeResource(old?.Resource,
+        DisposeResource(previous?.Resource,
             "Новое подключение установлено, но не удалось освободить прежнюю файловую систему.");
     }
 
@@ -65,6 +55,31 @@ public sealed class FileSystemSession : IDisposable
         var old = _active;
         _active = null;
         old?.Resource.Dispose();
+    }
+
+    private static void ValidateConnectionArguments(
+        IFileSystemFactory factory,
+        string address,
+        string mode)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        ArgumentException.ThrowIfNullOrWhiteSpace(mode);
+
+        if (string.IsNullOrWhiteSpace(address))
+        {
+            throw new InvalidConnectionAddressException(
+                "Адрес подключения не должен быть пустым.");
+        }
+    }
+
+    private static (FileSystemConnection Connection, IFileSystemResource Resource)
+        CreateConnection(IFileSystemFactory factory, string address, string mode)
+    {
+        var resource = factory.Create(address)
+            ?? throw new InvalidOperationException("Фабрика вернула null.");
+
+        var connection = new FileSystemConnection(resource, address, mode);
+        return (connection, resource);
     }
 
     private static void DisposeResource(IFileSystemResource? resource, string errorMessage)
