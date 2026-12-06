@@ -6,6 +6,12 @@ public sealed class LocalFileSystemBuilder
 {
     private readonly List<IConnectionAddressPolicy> _addressPolicies = [];
 
+    private LocalFileSystemBuilder()
+    {
+    }
+
+    public static LocalFileSystemBuilder Default() => new();
+
     public LocalFileSystemBuilder AddAddressPolicy(IConnectionAddressPolicy policy)
     {
         ArgumentNullException.ThrowIfNull(policy);

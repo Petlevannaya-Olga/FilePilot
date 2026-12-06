@@ -15,7 +15,9 @@ public static class CompositionRoot
         bool showInteractiveUi)
     {
         var fileSystems = new FileSystemFactoryRegistry()
-            .Register("local", new LocalFileSystemFactory());
+            .Register("local", LocalFileSystemBuilder
+                .Default()
+                .Build());
 
         var commands = new CommandRegistry();
         StandardCommandRegistrations.Register(commands, fileSystems);
