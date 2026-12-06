@@ -15,21 +15,24 @@ internal sealed class ColoredConsoleWriter
 
     public ColoredConsoleWriter Write(string text, ConsoleColor color)
     {
-        WriteCore(text, color, newLine: false);
+        WriteCore(text, color, static (writer, value) => writer.Write(value));
         return this;
     }
 
     public ColoredConsoleWriter WriteLine(string text, ConsoleColor color)
     {
-        WriteCore(text, color, newLine: true);
+        WriteCore(text, color, static (writer, value) => writer.WriteLine(value));
         return this;
     }
 
-    private void WriteCore(string text, ConsoleColor color, bool newLine)
+    private void WriteCore(
+        string text,
+        ConsoleColor color,
+        Action<TextWriter, string> write)
     {
         if (!_useColors)
         {
-            WriteText(text, newLine);
+            write(_writer, text);
             return;
         }
 
@@ -37,7 +40,7 @@ internal sealed class ColoredConsoleWriter
         try
         {
             Console.ForegroundColor = color;
-            WriteText(text, newLine);
+            write(_writer, text);
             _writer.Flush();
         }
         finally
@@ -48,13 +51,5 @@ internal sealed class ColoredConsoleWriter
             else
                 Console.ResetColor();
         }
-    }
-
-    private void WriteText(string text, bool newLine)
-    {
-        if (newLine)
-            _writer.WriteLine(text);
-        else
-            _writer.Write(text);
     }
 }
