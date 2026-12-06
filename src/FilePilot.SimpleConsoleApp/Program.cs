@@ -4,13 +4,13 @@ using FilePilot.SimpleConsoleApp;
 Console.InputEncoding = Encoding.UTF8;
 Console.OutputEncoding = new UTF8Encoding(false);
 
-var showInteractiveUi = !Console.IsInputRedirected && !Console.IsOutputRedirected;
+var options = new ConsoleApplicationOptions
+{
+    ShowInteractiveUi = !Console.IsInputRedirected && !Console.IsOutputRedirected,
+    UseOutputColors = !Console.IsOutputRedirected,
+    UseErrorColors = !Console.IsErrorRedirected,
+};
 
-CompositionRoot.Create(
-    Console.In,
-    Console.Out,
-    Console.Error,
-    showInteractiveUi,
-    useOutputColors: !Console.IsOutputRedirected,
-    useErrorColors: !Console.IsErrorRedirected)
+CompositionRoot
+    .Create(Console.In, Console.Out, Console.Error, options)
     .Run();

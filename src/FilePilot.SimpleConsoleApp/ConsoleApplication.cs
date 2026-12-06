@@ -21,6 +21,21 @@ public sealed class ConsoleApplication
         bool showInteractiveUi,
         bool useOutputColors = false,
         bool useErrorColors = false)
+        : this(parser, input, output, error, new ConsoleApplicationOptions
+        {
+            ShowInteractiveUi = showInteractiveUi,
+            UseOutputColors = useOutputColors,
+            UseErrorColors = useErrorColors,
+        })
+    {
+    }
+
+    public ConsoleApplication(
+        CommandParser parser,
+        TextReader input,
+        TextWriter output,
+        TextWriter error,
+        ConsoleApplicationOptions options)
     {
         ArgumentNullException.ThrowIfNull(parser);
         ArgumentNullException.ThrowIfNull(input);
@@ -29,9 +44,9 @@ public sealed class ConsoleApplication
 
         _parser = parser;
         _input = input;
-        _output = new ColoredConsoleWriter(output, useOutputColors);
-        _error = new ColoredConsoleWriter(error, useErrorColors);
-        _showInteractiveUi = showInteractiveUi;
+        _output = new ColoredConsoleWriter(output, options.UseOutputColors);
+        _error = new ColoredConsoleWriter(error, options.UseErrorColors);
+        _showInteractiveUi = options.ShowInteractiveUi;
     }
 
     public void Run()
