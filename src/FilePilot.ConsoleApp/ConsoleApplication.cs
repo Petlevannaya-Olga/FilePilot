@@ -77,8 +77,7 @@ public sealed class ConsoleApplication
         }
 
         var path = session.GetRequiredConnection().CurrentPath.Value;
-        _output.Write(new Text(
-            $"{DisplayTextEscaper.Escape(path)}> ", ConsoleTheme.Connected));
+        _output.Write(new Text($"{DisplayTextEscaper.Escape(path)}> ", ConsoleTheme.Connected));
     }
 
     private void ExecuteCommand(string line, FileSystemSession session)
@@ -96,8 +95,7 @@ public sealed class ConsoleApplication
 
     private void WriteError(string message)
     {
-        _error.Write(new Text(
-            $"Ошибка: {DisplayTextEscaper.Escape(message)}", ConsoleTheme.Error));
+        _error.Write(new Text($"Ошибка: {DisplayTextEscaper.Escape(message)}", ConsoleTheme.Error));
         _error.WriteLine();
     }
 }

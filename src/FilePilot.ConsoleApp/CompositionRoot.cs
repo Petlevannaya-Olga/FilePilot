@@ -19,8 +19,7 @@ public static class CompositionRoot
                 .Default()
                 .Build());
 
-        var commands = new CommandRegistry()
-            .RegisterStandard(fileSystems);
+        var commands = new CommandRegistry().RegisterStandard(fileSystems);
 
         var parser = CommandParser.From(commands);
 

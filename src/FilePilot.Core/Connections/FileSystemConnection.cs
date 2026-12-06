@@ -3,10 +3,12 @@ using FilePilot.Core.Paths;
 
 namespace FilePilot.Core.Connections;
 
-/// <summary>Контекст подключения. Файловой системой владеет сессия.</summary>
+/// <summary>Контекст подключения. Инкапсулирует ресурс, жизненным циклом которого управляет сессия.</summary>
 public sealed class FileSystemConnection
 {
-    public IFileSystem FileSystem { get; }
+    private readonly IFileSystemResource _resource;
+
+    public IFileSystem FileSystem => _resource;
 
     public string Address { get; }
 
@@ -15,42 +17,49 @@ public sealed class FileSystemConnection
     public AbsoluteVirtualPath CurrentPath { get; private set; } = AbsoluteVirtualPath.Root;
 
     internal FileSystemConnection(
-        IFileSystem fileSystem,
+        IFileSystemResource fileSystem,
         string address,
         string mode)
     {
-        FileSystem = fileSystem;
+        _resource = fileSystem;
         Address = address;
         Mode = mode;
     }
 
+    internal void DisposeResource()
+    {
+        _resource.Dispose();
+    }
+
     public AbsoluteVirtualPath Resolve(VirtualPath path)
     {
-        return ResolveAndValidateDirectories(path).Target;
+        return ResolveCore(path, requireTargetDirectory: false);
     }
 
     public void Navigate(VirtualPath path)
     {
-        var resolution = ResolveAndValidateDirectories(path);
-        var required = resolution.RequiredDirectories;
-
-        if (required.Count == 0 || required[^1] != resolution.Target)
-        {
-            FileSystem.EnsureDirectoryExists(resolution.Target);
-        }
-
-        CurrentPath = resolution.Target;
+        CurrentPath = ResolveCore(path, requireTargetDirectory: true);
     }
 
-    private PathResolution ResolveAndValidateDirectories(VirtualPath path)
+    private AbsoluteVirtualPath ResolveCore(
+        VirtualPath path,
+        bool requireTargetDirectory)
     {
         var resolution = VirtualPathResolver.Resolve(path, CurrentPath);
 
-        foreach (var directory in resolution.RequiredDirectories)
+        var required = resolution.RequiredDirectories;
+
+        foreach (var directory in required)
         {
             FileSystem.EnsureDirectoryExists(directory);
         }
 
-        return resolution;
+        if (requireTargetDirectory &&
+            (required.Count == 0 || required[^1] != resolution.Target))
+        {
+            FileSystem.EnsureDirectoryExists(resolution.Target);
+        }
+
+        return resolution.Target;
     }
 }
