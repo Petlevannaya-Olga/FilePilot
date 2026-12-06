@@ -25,6 +25,8 @@ public sealed class LocalFileSystemFactory : IFileSystemFactory
         }
     }
 
+    public static LocalFileSystemBuilder CreateBuilder() => new();
+
     public IFileSystemResource Create(string address)
     {
         ValidateAddress(address);
