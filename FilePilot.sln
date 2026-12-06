@@ -24,12 +24,15 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		Directory.Packages.props = Directory.Packages.props
 	EndProjectSection
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FilePilot.SimpleConsoleApp", "src\FilePilot.SimpleConsoleApp\FilePilot.SimpleConsoleApp.csproj", "{51085DA8-62B0-4B77-BF79-F403B20697AF}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
+		{51085DA8-62B0-4B77-BF79-F403B20697AF} = {8EC54F7B-3FA1-422B-AF88-82C061F8FF3E}
 		{EF1E2D5D-B98D-4492-AECA-580D746F13F9} = {8EC54F7B-3FA1-422B-AF88-82C061F8FF3E}
 		{17C12912-CE0D-4413-AEAB-6BF020B33A0D} = {8EC54F7B-3FA1-422B-AF88-82C061F8FF3E}
 		{9791B980-7D9F-4623-9BB7-2B74829D75F8} = {8EC54F7B-3FA1-422B-AF88-82C061F8FF3E}
@@ -38,6 +41,10 @@ Global
 		{540EAC43-E592-4CF5-A51B-079F20E7857A} = {9D4FEF9C-6D7D-47D3-A072-059C1749B468}
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{51085DA8-62B0-4B77-BF79-F403B20697AF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{51085DA8-62B0-4B77-BF79-F403B20697AF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{51085DA8-62B0-4B77-BF79-F403B20697AF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{51085DA8-62B0-4B77-BF79-F403B20697AF}.Release|Any CPU.Build.0 = Release|Any CPU
 		{EF1E2D5D-B98D-4492-AECA-580D746F13F9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{EF1E2D5D-B98D-4492-AECA-580D746F13F9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{EF1E2D5D-B98D-4492-AECA-580D746F13F9}.Release|Any CPU.ActiveCfg = Release|Any CPU

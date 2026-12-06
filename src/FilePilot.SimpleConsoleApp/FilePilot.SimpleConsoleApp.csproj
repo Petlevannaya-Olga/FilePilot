@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- These build-time analyzers are inherited from Directory.Build.props. -->
+    <PackageReference Remove="Roslynator.Analyzers;Meziantou.Analyzer;AsyncFixer;SonarAnalyzer.CSharp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FilePilot.CommandLine\FilePilot.CommandLine.csproj" />
+    <ProjectReference Include="..\FilePilot.Core\FilePilot.Core.csproj" />
+    <ProjectReference Include="..\FilePilot.Infrastructure\FilePilot.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

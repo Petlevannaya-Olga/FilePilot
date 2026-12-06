@@ -4,8 +4,7 @@ public sealed class CommandRegistry
 {
     private readonly List<CommandRegistration> _registrations = [];
 
-    public IReadOnlyCollection<CommandRegistration> Registrations =>
-        _registrations.AsReadOnly();
+    public IReadOnlyCollection<CommandRegistration> Registrations => _registrations.AsReadOnly();
 
     public void Register(CommandRegistration registration)
     {
