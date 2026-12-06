@@ -32,6 +32,11 @@ public sealed class LocalFileSystemFactory : IFileSystemFactory
         ValidateAddress(address);
         ApplyAddressPolicies(address);
 
+        return OpenConnection(address);
+    }
+
+    private static IFileSystemResource OpenConnection(string address)
+    {
         try
         {
             var root = NormalizeAddress(address);
