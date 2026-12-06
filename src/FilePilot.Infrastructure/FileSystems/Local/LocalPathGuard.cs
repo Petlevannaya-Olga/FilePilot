@@ -46,11 +46,7 @@ internal sealed class LocalPathGuard
         {
             return File.GetAttributes(path);
         }
-        catch (FileNotFoundException ex)
-        {
-            throw new DirectoryEntryNotFoundException($"Каталог '{path}' не найден.", ex);
-        }
-        catch (DirectoryNotFoundException ex)
+        catch (IOException ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
         {
             throw new DirectoryEntryNotFoundException($"Каталог '{path}' не найден.", ex);
         }
