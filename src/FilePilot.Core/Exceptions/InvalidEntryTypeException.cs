@@ -1,20 +1,12 @@
 namespace FilePilot.Core.Exceptions;
 
-public sealed class InvalidEntryTypeException : FileSystemException
+public sealed class InvalidEntryTypeException(
+    string message,
+    Exception? innerException)
+    : FileSystemException(message, innerException)
 {
     public InvalidEntryTypeException(string message)
-        : base(message)
-    {
-    }
-
-    public InvalidEntryTypeException(
-        string message,
-        Exception innerException)
-        : base(message, innerException)
-    {
-    }
-
-    private InvalidEntryTypeException()
+        : this(message, null)
     {
     }
 }

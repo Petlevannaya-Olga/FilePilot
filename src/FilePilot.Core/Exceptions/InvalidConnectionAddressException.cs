@@ -1,18 +1,12 @@
 namespace FilePilot.Core.Exceptions;
 
-public sealed class InvalidConnectionAddressException : FilePilotException
+public sealed class InvalidConnectionAddressException(
+    string message,
+    Exception? innerException)
+    : FilePilotException(message, innerException)
 {
     public InvalidConnectionAddressException(string message)
-        : base(message)
-    {
-    }
-
-    public InvalidConnectionAddressException(string message, Exception innerException)
-        : base(message, innerException)
-    {
-    }
-
-    private InvalidConnectionAddressException()
+        : this(message, null)
     {
     }
 }

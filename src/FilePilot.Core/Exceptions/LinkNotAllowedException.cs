@@ -1,20 +1,12 @@
 namespace FilePilot.Core.Exceptions;
 
-public sealed class LinkNotAllowedException : FileSystemException
+public sealed class LinkNotAllowedException(
+    string message,
+    Exception? innerException)
+    : FileSystemException(message, innerException)
 {
     public LinkNotAllowedException(string message)
-        : base(message)
-    {
-    }
-
-    public LinkNotAllowedException(
-        string message,
-        Exception innerException)
-        : base(message, innerException)
-    {
-    }
-
-    private LinkNotAllowedException()
+        : this(message, null)
     {
     }
 }

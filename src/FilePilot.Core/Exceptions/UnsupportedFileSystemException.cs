@@ -1,18 +1,12 @@
 namespace FilePilot.Core.Exceptions;
 
-public sealed class UnsupportedFileSystemException : FilePilotException
+public sealed class UnsupportedFileSystemException(
+    string message,
+    Exception? innerException)
+    : FilePilotException(message, innerException)
 {
     public UnsupportedFileSystemException(string message)
-        : base(message)
-    {
-    }
-
-    public UnsupportedFileSystemException(string message, Exception innerException)
-        : base(message, innerException)
-    {
-    }
-
-    private UnsupportedFileSystemException()
+        : this(message, null)
     {
     }
 }

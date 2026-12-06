@@ -1,20 +1,12 @@
 namespace FilePilot.Core.Exceptions;
 
-public sealed class AccessDeniedException : FileSystemException
+public sealed class AccessDeniedException(
+    string message,
+    Exception? innerException)
+    : FileSystemException(message, innerException)
 {
     public AccessDeniedException(string message)
-        : base(message)
-    {
-    }
-
-    public AccessDeniedException(
-        string message,
-        Exception innerException)
-        : base(message, innerException)
-    {
-    }
-
-    private AccessDeniedException()
+        : this(message, null)
     {
     }
 }

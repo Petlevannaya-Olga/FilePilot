@@ -9,7 +9,7 @@ public abstract class FileSystemException : FilePilotException
 
     protected FileSystemException(
         string message,
-        Exception innerException)
+        Exception? innerException)
         : base(message, innerException)
     {
     }
