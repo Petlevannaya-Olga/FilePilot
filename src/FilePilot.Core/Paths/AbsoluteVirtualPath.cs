@@ -49,8 +49,12 @@ public sealed record AbsoluteVirtualPath
         if (value == "/")
             return true;
 
-        foreach (var segment in value[1..].Split('/'))
+        var path = value.AsSpan(1);
+
+        foreach (var range in path.Split('/'))
         {
+            var segment = path[range];
+
             if (segment is "" or "." or "..")
             {
                 return false;
