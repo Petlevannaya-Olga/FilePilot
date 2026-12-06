@@ -81,13 +81,25 @@ public sealed class LocalFileSystemFactory : IFileSystemFactory
 
     private static void ValidateAddress(string address)
     {
-        if (string.IsNullOrWhiteSpace(address) ||
-            address.Contains('\\', StringComparison.Ordinal) ||
-            address.StartsWith("//?/", StringComparison.Ordinal) ||
-            address.StartsWith("//./", StringComparison.Ordinal) ||
-            !Path.IsPathFullyQualified(address))
+        if (string.IsNullOrWhiteSpace(address))
         {
-            throw new InvalidConnectionAddressException("Требуется абсолютный физический путь с разделителем '/'.");
+            throw new InvalidConnectionAddressException("Адрес подключения не должен быть пустым.");
+        }
+
+        if (address.Contains('\\', StringComparison.Ordinal))
+        {
+            throw new InvalidConnectionAddressException("Используйте разделитель '/' в адресе подключения.");
+        }
+
+        if (address.StartsWith("//?/", StringComparison.Ordinal) ||
+            address.StartsWith("//./", StringComparison.Ordinal))
+        {
+            throw new InvalidConnectionAddressException("Специальные пути устройств не поддерживаются.");
+        }
+
+        if (!Path.IsPathFullyQualified(address))
+        {
+            throw new InvalidConnectionAddressException("Требуется абсолютный физический путь.");
         }
     }
 }
