@@ -87,8 +87,24 @@ public static class CommandRegistrationBuilderExtensions
         ArgumentNullException.ThrowIfNull(builder);
         ArgumentNullException.ThrowIfNull(creator);
 
-        return builder.CreateRegistration(readSecond => readFirst => args =>
-            creator(readFirst(args), readSecond(args)));
+        return builder.CreateRegistration(readSecond =>
+            readFirst => args => creator(readFirst(args), readSecond(args)));
+
+/*
+        return builder.CreateRegistration(readSecond =>
+        {
+            return readFirst =>
+            {
+                return args =>
+                {
+                    var first = readFirst(args);
+                    var second = readSecond(args);
+
+                    return creator(first, second);
+                };
+            };
+        });
+*/
     }
 
     public static CommandRegistration Build<T1, T2, T3>(
@@ -99,7 +115,6 @@ public static class CommandRegistrationBuilderExtensions
         ArgumentNullException.ThrowIfNull(builder);
         ArgumentNullException.ThrowIfNull(creator);
 
-        return builder.CreateRegistration(readThird => readSecond => readFirst => args =>
-            creator(readFirst(args), readSecond(args), readThird(args)));
+        return builder.CreateRegistration(readThird => readSecond => readFirst => args => creator(readFirst(args), readSecond(args), readThird(args)));
     }
 }

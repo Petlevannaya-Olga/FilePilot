@@ -5,8 +5,7 @@ namespace FilePilot.Core.Connections;
 
 public sealed class FileSystemFactoryRegistry
 {
-    private readonly Dictionary<string, IFileSystemFactory> _factories =
-        new(StringComparer.Ordinal);
+    private readonly Dictionary<string, IFileSystemFactory> _factories = new(StringComparer.Ordinal);
 
     public void Register(string mode, IFileSystemFactory factory)
     {
@@ -15,8 +14,7 @@ public sealed class FileSystemFactoryRegistry
 
         if (!_factories.TryAdd(mode, factory))
         {
-            throw new ArgumentException(
-                $"Режим '{mode}' уже зарегистрирован.", nameof(mode));
+            throw new ArgumentException($"Режим '{mode}' уже зарегистрирован.", nameof(mode));
         }
     }
 
@@ -29,7 +27,6 @@ public sealed class FileSystemFactoryRegistry
 
         return _factories.TryGetValue(mode, out var factory)
             ? factory
-            : throw new UnsupportedFileSystemException(
-                $"Неизвестный режим файловой системы: '{mode}'.");
+            : throw new UnsupportedFileSystemException($"Неизвестный режим файловой системы: '{mode}'.");
     }
 }

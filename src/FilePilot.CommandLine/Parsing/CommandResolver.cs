@@ -28,8 +28,7 @@ public sealed class CommandResolver
             if (matchedCount == registration.NameParts.Count)
                 return registration;
 
-            longestMatchedPrefix = Math.Max(
-                longestMatchedPrefix, matchedCount);
+            longestMatchedPrefix = Math.Max(longestMatchedPrefix, matchedCount);
         }
 
         if (longestMatchedPrefix < tokens.Count)

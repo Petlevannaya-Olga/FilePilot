@@ -108,8 +108,7 @@ public sealed class ArgumentParser
         {
             var argument = _registration.Positionals[_positionalIndex];
 
-            throw new MissingArgumentException(
-                $"Не указан обязательный аргумент '{argument.Name}'.");
+            throw new MissingArgumentException($"Не указан обязательный аргумент '{argument.Name}'.");
         }
 
         return this;
@@ -122,9 +121,7 @@ public sealed class ArgumentParser
             if (_values.ContainsKey(flag))
                 continue;
 
-            var defaultValue = flag.DefaultValue
-                ?? throw new MissingArgumentException(
-                    $"Не указан обязательный флаг '{flag.FlagName}'.");
+            var defaultValue = flag.DefaultValue ?? throw new MissingArgumentException($"Не указан обязательный флаг '{flag.FlagName}'.");
 
             _values.Add(flag, defaultValue);
         }

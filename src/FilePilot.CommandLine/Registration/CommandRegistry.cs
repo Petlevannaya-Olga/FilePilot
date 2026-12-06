@@ -20,9 +20,7 @@ public sealed class CommandRegistry
                 IsPrefix(existingName, name) ||
                 IsPrefix(name, existingName))
             {
-                throw new ArgumentException(
-                    $"Дублирующееся или неоднозначное имя '{name}'.",
-                    nameof(registration));
+                throw new ArgumentException($"Дублирующееся или неоднозначное имя '{name}'.", nameof(registration));
             }
         }
 
