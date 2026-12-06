@@ -14,11 +14,5 @@ public sealed class LocalFileSystemBuilder
         return this;
     }
 
-    public LocalFileSystemBuilder ForbidWhitespace() =>
-        AddAddressPolicy(new NoWhitespaceConnectionAddressPolicy());
-
-    public LocalFileSystemBuilder ForbidCharacters(params char[] characters) =>
-        AddAddressPolicy(new ForbiddenCharactersConnectionAddressPolicy(characters));
-
     public LocalFileSystemFactory Build() => new(_addressPolicies);
 }
