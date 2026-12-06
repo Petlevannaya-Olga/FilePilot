@@ -20,11 +20,11 @@ public static class CompositionRoot
                 .Default()
                 .Build());
 
-        var commands = new CommandRegistry();
-        StandardCommandRegistrations.Register(commands, fileSystems);
+        var commands = new CommandRegistry()
+            .RegisterStandard(fileSystems);
 
-        var resolver = new CommandResolver(commands);
-        var parser = CommandParser.Create(resolver);
+        var parser = CommandParser.From(commands);
+
         return new ConsoleApplication(
             parser, input, output, error, showInteractiveUi,
             useOutputColors, useErrorColors);

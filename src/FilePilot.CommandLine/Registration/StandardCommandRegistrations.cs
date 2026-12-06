@@ -5,6 +5,14 @@ namespace FilePilot.CommandLine.Registration;
 
 public static class StandardCommandRegistrations
 {
+    public static CommandRegistry RegisterStandard(
+        this CommandRegistry registry,
+        FileSystemFactoryRegistry fileSystems)
+    {
+        Register(registry, fileSystems);
+        return registry;
+    }
+
     public static void Register(
         CommandRegistry registry,
         FileSystemFactoryRegistry fileSystems)

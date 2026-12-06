@@ -14,6 +14,9 @@ public sealed class CommandParser
         _pipeline = pipeline;
     }
 
+    public static CommandParser From(CommandRegistry registry) =>
+        Create(new CommandResolver(registry));
+
     public static CommandParser Create(CommandResolver resolver)
     {
         ArgumentNullException.ThrowIfNull(resolver);
