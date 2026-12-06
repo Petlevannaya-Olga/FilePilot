@@ -26,32 +26,31 @@ public sealed class FileSystemConnection
 
     public AbsoluteVirtualPath Resolve(VirtualPath path)
     {
-        return ResolveCore(path, requireTargetDirectory: false);
+        return ResolveAndValidateDirectories(path).Target;
     }
 
     public void Navigate(VirtualPath path)
     {
-        CurrentPath = ResolveCore(path, requireTargetDirectory: true);
-    }
-
-    private AbsoluteVirtualPath ResolveCore(
-        VirtualPath path,
-        bool requireTargetDirectory)
-    {
-        var resolution = VirtualPathResolver.Resolve(path, CurrentPath);
-
+        var resolution = ResolveAndValidateDirectories(path);
         var required = resolution.RequiredDirectories;
 
-        foreach (var directory in required)
-        {
-            FileSystem.EnsureDirectoryExists(directory);
-        }
-
-        if (requireTargetDirectory && (required.Count == 0 || required[^1] != resolution.Target))
+        if (required.Count == 0 || required[^1] != resolution.Target)
         {
             FileSystem.EnsureDirectoryExists(resolution.Target);
         }
 
-        return resolution.Target;
+        CurrentPath = resolution.Target;
+    }
+
+    private PathResolution ResolveAndValidateDirectories(VirtualPath path)
+    {
+        var resolution = VirtualPathResolver.Resolve(path, CurrentPath);
+
+        foreach (var directory in resolution.RequiredDirectories)
+        {
+            FileSystem.EnsureDirectoryExists(directory);
+        }
+
+        return resolution;
     }
 }
