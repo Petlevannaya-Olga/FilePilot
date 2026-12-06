@@ -4,13 +4,6 @@ namespace FilePilot.Infrastructure.FileSystems.Local;
 
 internal sealed class LocalPathGuard
 {
-    private static readonly char[] InvalidNameChars = Path.GetInvalidFileNameChars();
-
-    private static readonly HashSet<string> ReservedWindowsNames = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"
-    };
-
     public string Root { get; }
 
     private LocalPathGuard(string root)
@@ -28,52 +21,22 @@ internal sealed class LocalPathGuard
 
     private void ValidateConnectionRoot()
     {
-        // Root уже нормализован фабрикой из абсолютного пути.
         var volume = Path.GetPathRoot(Root)!;
-
         var current = volume;
-        CheckDirectory(current);
+
+        RequireDirectory(current);
 
         var segments = Root[volume.Length..].Split(
-            Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries);
+            Path.DirectorySeparatorChar,
+            StringSplitOptions.RemoveEmptyEntries);
 
         foreach (var segment in segments)
         {
-            ValidateSegment(segment);
+            LocalPathSegmentValidator.Validate(segment);
+
             current = Path.Combine(current, segment);
-            CheckDirectory(current);
-        }
-    }
 
-    public static void ValidateSegment(string segment)
-    {
-        if (segment.IndexOfAny(InvalidNameChars) >= 0)
-        {
-            throw new InvalidFileSystemPathException(
-                $"Недопустимое имя для локальной ФС: '{segment}'.");
-        }
-
-        if (!OperatingSystem.IsWindows())
-        {
-            return;
-        }
-
-        if (segment.EndsWith('.') || segment.EndsWith(' '))
-        {
-            throw new InvalidFileSystemPathException(
-                $"Недопустимое имя Windows: '{segment}'.");
-        }
-
-        var dot = segment.IndexOf('.');
-        var device = (dot < 0 ? segment : segment[..dot]).TrimEnd(' ');
-
-        if (ReservedWindowsNames.Contains(device) ||
-            (device.Length == 4 &&
-             (device.StartsWith("COM", StringComparison.OrdinalIgnoreCase) ||
-              device.StartsWith("LPT", StringComparison.OrdinalIgnoreCase)) &&
-             "123456789¹²³".Contains(device[3])))
-        {
-            throw new InvalidFileSystemPathException($"Зарезервированное имя Windows: '{segment}'.");
+            RequireDirectory(current);
         }
     }
 
@@ -109,7 +72,7 @@ internal sealed class LocalPathGuard
         }
     }
 
-    private static void CheckDirectory(string path)
+    private static void RequireDirectory(string path)
     {
         var attributes = ReadDirectoryAttributes(path);
 
