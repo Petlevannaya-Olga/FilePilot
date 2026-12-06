@@ -13,14 +13,16 @@ internal sealed class ColoredConsoleWriter
         _useColors = useColors;
     }
 
-    public void Write(string text, ConsoleColor color)
+    public ColoredConsoleWriter Write(string text, ConsoleColor color)
     {
         WriteCore(text, color, newLine: false);
+        return this;
     }
 
-    public void WriteLine(string text, ConsoleColor color)
+    public ColoredConsoleWriter WriteLine(string text, ConsoleColor color)
     {
         WriteCore(text, color, newLine: true);
+        return this;
     }
 
     private void WriteCore(string text, ConsoleColor color, bool newLine)

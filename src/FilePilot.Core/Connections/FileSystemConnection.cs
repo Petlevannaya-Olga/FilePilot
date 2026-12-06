@@ -47,8 +47,7 @@ public sealed class FileSystemConnection
             FileSystem.EnsureDirectoryExists(directory);
         }
 
-        if (requireTargetDirectory &&
-            (required.Count == 0 || required[^1] != resolution.Target))
+        if (requireTargetDirectory && (required.Count == 0 || required[^1] != resolution.Target))
         {
             FileSystem.EnsureDirectoryExists(resolution.Target);
         }

@@ -4,6 +4,4 @@ namespace FilePilot.Core.Abstractions;
 /// Файловая система, временем жизни которой управляет её владелец.
 /// Потребителям файловых операций передаётся только IFileSystem.
 /// </summary>
-public interface IFileSystemResource : IFileSystem, IDisposable
-{
-}
+public interface IFileSystemResource : IFileSystem, IDisposable;

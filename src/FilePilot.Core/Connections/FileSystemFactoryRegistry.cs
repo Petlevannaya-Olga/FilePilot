@@ -15,8 +15,7 @@ public sealed class FileSystemFactoryRegistry
 
         if (!_factories.TryAdd(mode, factory))
         {
-            throw new ArgumentException(
-                $"Режим '{mode}' уже зарегистрирован.", nameof(mode));
+            throw new ArgumentException($"Режим '{mode}' уже зарегистрирован.", nameof(mode));
         }
 
         return this;

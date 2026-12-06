@@ -18,7 +18,6 @@ public static class LocalFileSystemBuilderExtensions
     {
         ArgumentNullException.ThrowIfNull(builder);
 
-        return builder.AddAddressPolicy(
-            new ForbiddenCharactersConnectionAddressPolicy(characters));
+        return builder.AddAddressPolicy(new ForbiddenCharactersConnectionAddressPolicy(characters));
     }
 }

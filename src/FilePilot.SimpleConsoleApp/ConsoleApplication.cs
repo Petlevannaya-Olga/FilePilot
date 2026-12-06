@@ -58,11 +58,12 @@ public sealed class ConsoleApplication
 
     private void WriteWelcome()
     {
-        _output.WriteLine("========================================", ConsoleTheme.Title);
-        _output.WriteLine(" FILE PILOT | File System Manager", ConsoleTheme.Title);
-        _output.WriteLine("========================================", ConsoleTheme.Title);
-        _output.WriteLine("Введите команду для начала работы.", ConsoleTheme.Information);
-        _output.WriteLine(string.Empty, ConsoleTheme.Information);
+        _output
+            .WriteLine("========================================", ConsoleTheme.Title)
+            .WriteLine(" FILE PILOT | File System Manager", ConsoleTheme.Title)
+            .WriteLine("========================================", ConsoleTheme.Title)
+            .WriteLine("Введите команду для начала работы.", ConsoleTheme.Information)
+            .WriteLine(string.Empty, ConsoleTheme.Information);
     }
 
     private void WritePrompt(FileSystemSession session)

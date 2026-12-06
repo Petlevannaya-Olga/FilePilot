@@ -10,8 +10,7 @@ public sealed class NoWhitespaceConnectionAddressPolicy : IConnectionAddressPoli
 
         if (address.Any(char.IsWhiteSpace))
         {
-            throw new InvalidConnectionAddressException(
-                "Адрес подключения не должен содержать пробельные символы.");
+            throw new InvalidConnectionAddressException("Адрес подключения не должен содержать пробельные символы.");
         }
     }
 }

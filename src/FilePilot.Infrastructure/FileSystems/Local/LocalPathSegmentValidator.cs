@@ -15,8 +15,7 @@ internal static class LocalPathSegmentValidator
     {
         if (segment.IndexOfAny(InvalidNameChars) >= 0)
         {
-            throw new InvalidFileSystemPathException(
-                $"Недопустимое имя для локальной ФС: '{segment}'.");
+            throw new InvalidFileSystemPathException($"Недопустимое имя для локальной ФС: '{segment}'.");
         }
 
         if (OperatingSystem.IsWindows())
@@ -29,14 +28,12 @@ internal static class LocalPathSegmentValidator
     {
         if (segment.EndsWith('.') || segment.EndsWith(' '))
         {
-            throw new InvalidFileSystemPathException(
-                $"Недопустимое имя Windows: '{segment}'.");
+            throw new InvalidFileSystemPathException($"Недопустимое имя Windows: '{segment}'.");
         }
 
         if (IsReservedWindowsName(segment))
         {
-            throw new InvalidFileSystemPathException(
-                $"Зарезервированное имя Windows: '{segment}'.");
+            throw new InvalidFileSystemPathException($"Зарезервированное имя Windows: '{segment}'.");
         }
     }
 

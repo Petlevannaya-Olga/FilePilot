@@ -31,8 +31,7 @@ public sealed class FileSystemSession : IDisposable
         var previous = _active;
         _active = next;
 
-        DisposeResource(previous?.Resource,
-            "Новое подключение установлено, но не удалось освободить прежнюю файловую систему.");
+        DisposeResource(previous?.Resource, "Новое подключение установлено, но не удалось освободить прежнюю файловую систему.");
     }
 
     public void Disconnect()
@@ -40,8 +39,7 @@ public sealed class FileSystemSession : IDisposable
         var old = GetRequiredActive();
         _active = null;
 
-        DisposeResource(old.Resource,
-            "Подключение отключено, но не удалось освободить файловую систему.");
+        DisposeResource(old.Resource, "Подключение отключено, но не удалось освободить файловую систему.");
     }
 
     public void Dispose()
@@ -67,8 +65,7 @@ public sealed class FileSystemSession : IDisposable
 
         if (string.IsNullOrWhiteSpace(address))
         {
-            throw new InvalidConnectionAddressException(
-                "Адрес подключения не должен быть пустым.");
+            throw new InvalidConnectionAddressException("Адрес подключения не должен быть пустым.");
         }
     }
 
@@ -99,7 +96,6 @@ public sealed class FileSystemSession : IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
 
-        return _active ?? throw new NotConnectedException(
-            "Файловая система не подключена.");
+        return _active ?? throw new NotConnectedException("Файловая система не подключена.");
     }
 }

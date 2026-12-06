@@ -21,8 +21,7 @@ public sealed class ForbiddenCharactersConnectionAddressPolicy : IConnectionAddr
 
         if (index >= 0)
         {
-            throw new InvalidConnectionAddressException(
-                $"Адрес подключения содержит запрещённый символ '{address[index]}'.");
+            throw new InvalidConnectionAddressException($"Адрес подключения содержит запрещённый символ '{address[index]}'.");
         }
     }
 }
