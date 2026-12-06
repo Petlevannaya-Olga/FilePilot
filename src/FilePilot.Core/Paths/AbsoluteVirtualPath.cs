@@ -21,9 +21,9 @@ public sealed record AbsoluteVirtualPath
 
     public static AbsoluteVirtualPath Parse(string? value)
     {
-        if (string.IsNullOrEmpty(value) ||
+        if (value is null or "" ||
             value[0] != '/' ||
-            value.Contains('\0', StringComparison.Ordinal))
+            value.Contains('\0'))
         {
             throw new InvalidVirtualPathException($"Ожидается абсолютный виртуальный путь: '{value}'.");
         }
@@ -46,14 +46,12 @@ public sealed record AbsoluteVirtualPath
 
     private static bool HasNormalizedSegments(string value)
     {
-        if (string.Equals(value, "/", StringComparison.Ordinal))
+        if (value == "/")
             return true;
 
         foreach (var segment in value[1..].Split('/'))
         {
-            if (string.Equals(segment, "", StringComparison.Ordinal) ||
-                string.Equals(segment, ".", StringComparison.Ordinal) ||
-                string.Equals(segment, "..", StringComparison.Ordinal))
+            if (segment is "" or "." or "..")
             {
                 return false;
             }

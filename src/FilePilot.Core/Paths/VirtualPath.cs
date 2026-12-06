@@ -15,7 +15,7 @@ public sealed record VirtualPath
 
     public static VirtualPath Parse(string? value)
     {
-        if (string.IsNullOrEmpty(value) || value.Contains('\0', StringComparison.Ordinal))
+        if (value is null or "" || value.Contains('\0'))
         {
             throw new InvalidVirtualPathException($"Недопустимый виртуальный путь: '{value}'.");
         }

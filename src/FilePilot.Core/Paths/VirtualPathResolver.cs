@@ -21,23 +21,25 @@ public static class VirtualPathResolver
 
         foreach (var segment in path.Value.Split('/', StringSplitOptions.RemoveEmptyEntries))
         {
-            if (string.Equals(segment, ".", StringComparison.Ordinal))
+            switch (segment)
             {
-                AddRequirement(requiredDirectories, AbsoluteVirtualPath.FromNormalizedSegments(segments));
-            }
-            else if (string.Equals(segment, "..", StringComparison.Ordinal))
-            {
-                if (segments.Count == 0)
-                {
-                    throw new PathOutsideRootException($"Путь '{path.Value}' выходит за корень подключения.");
-                }
+                case ".":
+                    AddRequirement(requiredDirectories, AbsoluteVirtualPath.FromNormalizedSegments(segments));
+                    break;
 
-                AddRequirement(requiredDirectories, AbsoluteVirtualPath.FromNormalizedSegments(segments));
-                segments.RemoveAt(segments.Count - 1);
-            }
-            else
-            {
-                segments.Add(segment);
+                case "..":
+                    if (segments.Count == 0)
+                    {
+                        throw new PathOutsideRootException($"Путь '{path.Value}' выходит за корень подключения.");
+                    }
+
+                    AddRequirement(requiredDirectories, AbsoluteVirtualPath.FromNormalizedSegments(segments));
+                    segments.RemoveAt(segments.Count - 1);
+                    break;
+
+                default:
+                    segments.Add(segment);
+                    break;
             }
         }
 

@@ -13,11 +13,9 @@ public sealed record FileName
 
     public static FileName Parse(string? value)
     {
-        if (string.IsNullOrEmpty(value) ||
-            string.Equals(value, ".", StringComparison.Ordinal) ||
-            string.Equals(value, "..", StringComparison.Ordinal) ||
-            value.Contains('/', StringComparison.Ordinal) ||
-            value.Contains('\0', StringComparison.Ordinal)) // NUL запрещён в именах файлов.
+        if (value is null or "" or "." or ".." ||
+            value.Contains('/') ||
+            value.Contains('\0')) // NUL запрещён в именах файлов.
         {
             throw new InvalidFileNameException($"Недопустимое имя файла: '{value}'.");
         }
