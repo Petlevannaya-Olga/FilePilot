@@ -14,8 +14,8 @@ public static class CompositionRoot
         IAnsiConsole error,
         bool showInteractiveUi)
     {
-        var fileSystems = new FileSystemFactoryRegistry();
-        fileSystems.Register("local", new LocalFileSystemFactory());
+        var fileSystems = new FileSystemFactoryRegistry()
+            .Register("local", new LocalFileSystemFactory());
 
         var commands = new CommandRegistry();
         StandardCommandRegistrations.Register(commands, fileSystems);

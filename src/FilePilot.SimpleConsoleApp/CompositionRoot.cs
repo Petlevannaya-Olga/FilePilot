@@ -15,8 +15,8 @@ public static class CompositionRoot
         bool useOutputColors = false,
         bool useErrorColors = false)
     {
-        var fileSystems = new FileSystemFactoryRegistry();
-        fileSystems.Register("local", new LocalFileSystemFactory());
+        var fileSystems = new FileSystemFactoryRegistry()
+            .Register("local", new LocalFileSystemFactory());
 
         var commands = new CommandRegistry();
         StandardCommandRegistrations.Register(commands, fileSystems);
