@@ -10,19 +10,9 @@ public sealed record FileSystemEntry
 
     public string? UnsupportedName { get; }
 
-    public FileSystemEntry(AbsoluteVirtualPath path, FileSystemEntryKind kind)
+    private FileSystemEntry(AbsoluteVirtualPath path, FileSystemEntryKind kind)
     {
         ArgumentNullException.ThrowIfNull(path);
-
-        if (kind is not (
-            FileSystemEntryKind.File or
-            FileSystemEntryKind.Directory or
-            FileSystemEntryKind.Link))
-        {
-            throw new ArgumentException(
-                "Недопустимый тип элемента. Для неподдерживаемого объекта используйте Unsupported().",
-                nameof(kind));
-        }
 
         Path = path;
         Kind = kind;
@@ -33,6 +23,15 @@ public sealed record FileSystemEntry
         UnsupportedName = name;
         Kind = FileSystemEntryKind.Unsupported;
     }
+
+    public static FileSystemEntry File(AbsoluteVirtualPath path)
+        => new(path, FileSystemEntryKind.File);
+
+    public static FileSystemEntry Directory(AbsoluteVirtualPath path)
+        => new(path, FileSystemEntryKind.Directory);
+
+    public static FileSystemEntry Link(AbsoluteVirtualPath path)
+        => new(path, FileSystemEntryKind.Link);
 
     public static FileSystemEntry Unsupported(string name)
     {

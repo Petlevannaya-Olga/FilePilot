@@ -11,22 +11,6 @@ public static class CompositionRoot
         TextReader input,
         TextWriter output,
         TextWriter error,
-        bool showInteractiveUi,
-        bool useOutputColors = false,
-        bool useErrorColors = false)
-    {
-        return Create(input, output, error, new ConsoleApplicationOptions
-        {
-            ShowInteractiveUi = showInteractiveUi,
-            UseOutputColors = useOutputColors,
-            UseErrorColors = useErrorColors,
-        });
-    }
-
-    public static ConsoleApplication Create(
-        TextReader input,
-        TextWriter output,
-        TextWriter error,
         ConsoleApplicationOptions options)
     {
         var fileSystems = new FileSystemFactoryRegistry()
@@ -39,7 +23,6 @@ public static class CompositionRoot
 
         var parser = CommandParser.From(commands);
 
-        return new ConsoleApplication(
-            parser, input, output, error, options);
+        return new ConsoleApplication(parser, input, output, error, options);
     }
 }

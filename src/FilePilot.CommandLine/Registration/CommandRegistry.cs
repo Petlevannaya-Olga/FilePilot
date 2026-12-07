@@ -6,7 +6,7 @@ public sealed class CommandRegistry
 
     public IReadOnlyCollection<CommandRegistration> Registrations => _registrations.AsReadOnly();
 
-    public void Register(CommandRegistration registration)
+    public CommandRegistry Register(CommandRegistration registration)
     {
         ArgumentNullException.ThrowIfNull(registration);
 
@@ -17,17 +17,19 @@ public sealed class CommandRegistry
             var existingName = existing.Name;
 
             if (string.Equals(existingName, name, StringComparison.Ordinal) ||
-                IsPrefix(existingName, name) ||
-                IsPrefix(name, existingName))
+                IsCommandPrefix(existingName, name) ||
+                IsCommandPrefix(name, existingName))
             {
                 throw new ArgumentException($"Дублирующееся или неоднозначное имя '{name}'.", nameof(registration));
             }
         }
 
         _registrations.Add(registration);
+
+        return this;
     }
 
-    private static bool IsPrefix(string prefix, string name)
+    private static bool IsCommandPrefix(string prefix, string name)
     {
         return name.Length > prefix.Length &&
                name.StartsWith(prefix, StringComparison.Ordinal) &&

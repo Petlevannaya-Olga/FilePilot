@@ -100,12 +100,9 @@ public sealed class CommandRegistrationBuilder<TPending>
 
         foreach (var existing in _arguments)
         {
-            if (existing is IFlagArgument existingFlag &&
-                string.Equals(existingFlag.FlagName, flag.FlagName, StringComparison.Ordinal))
+            if (existing is IFlagArgument existingFlag && string.Equals(existingFlag.FlagName, flag.FlagName, StringComparison.Ordinal))
             {
-                throw new ArgumentException(
-                    $"Флаг '{flag.FlagName}' уже добавлен.",
-                    nameof(argument));
+                throw new ArgumentException($"Флаг '{flag.FlagName}' уже добавлен.", nameof(argument));
             }
         }
     }

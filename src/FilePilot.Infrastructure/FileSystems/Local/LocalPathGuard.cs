@@ -62,7 +62,7 @@ internal sealed class LocalPathGuard
 
     private static void RejectLink(string path, FileAttributes attributes)
     {
-        if ((attributes & FileAttributes.ReparsePoint) != 0)
+        if (attributes.HasFlag(FileAttributes.ReparsePoint))
         {
             throw new LinkNotAllowedException($"Переход через ссылку или точку перенаправления запрещён: '{path}'.");
         }
@@ -74,7 +74,7 @@ internal sealed class LocalPathGuard
 
         RejectLink(path, attributes);
 
-        if ((attributes & FileAttributes.Directory) == 0)
+        if (!attributes.HasFlag(FileAttributes.Directory))
         {
             throw new InvalidEntryTypeException($"'{path}' не является каталогом.");
         }

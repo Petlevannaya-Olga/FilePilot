@@ -18,23 +18,6 @@ public sealed class ConsoleApplication
         TextReader input,
         TextWriter output,
         TextWriter error,
-        bool showInteractiveUi,
-        bool useOutputColors = false,
-        bool useErrorColors = false)
-        : this(parser, input, output, error, new ConsoleApplicationOptions
-        {
-            ShowInteractiveUi = showInteractiveUi,
-            UseOutputColors = useOutputColors,
-            UseErrorColors = useErrorColors,
-        })
-    {
-    }
-
-    public ConsoleApplication(
-        CommandParser parser,
-        TextReader input,
-        TextWriter output,
-        TextWriter error,
         ConsoleApplicationOptions options)
     {
         ArgumentNullException.ThrowIfNull(parser);

@@ -37,13 +37,13 @@ public sealed class ArgumentParser
         IReadOnlyList<Token> tokens)
     {
         return new ArgumentParser(registration, tokens)
-            .ReadTokens()
-            .ValidatePositionals()
-            .CompleteFlags()
-            .Build();
+            .ParseTokens()
+            .ValidateRequiredPositionals()
+            .CompleteMissingFlags()
+            .CreateArguments();
     }
 
-    private ArgumentParser ReadTokens()
+    private ArgumentParser ParseTokens()
     {
         var i = _registration.NameParts.Count;
 
@@ -101,7 +101,7 @@ public sealed class ArgumentParser
         _values.Add(flag, flag.Convert(value));
     }
 
-    private ArgumentParser ValidatePositionals()
+    private ArgumentParser ValidateRequiredPositionals()
     {
         // Позиционные аргументы обязательны и заполняются строго по порядку.
         if (_positionalIndex < _registration.Positionals.Count)
@@ -114,7 +114,7 @@ public sealed class ArgumentParser
         return this;
     }
 
-    private ArgumentParser CompleteFlags()
+    private ArgumentParser CompleteMissingFlags()
     {
         foreach (var flag in _registration.Flags.Values)
         {
@@ -129,9 +129,9 @@ public sealed class ArgumentParser
         return this;
     }
 
-    private CommandArguments Build()
+    private CommandArguments CreateArguments()
     {
-        // Передаём словарь результату. После Build парсер больше не используется.
+        // Передаём словарь результату. После CreateArguments парсер больше не используется.
         return new CommandArguments(_values);
     }
 

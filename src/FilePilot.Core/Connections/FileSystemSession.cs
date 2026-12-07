@@ -16,7 +16,6 @@ public sealed class FileSystemSession : IDisposable
     public FileSystemConnection GetRequiredConnection()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-
         return _activeConnection ?? throw new NotConnectedException("Файловая система не подключена.");
     }
 

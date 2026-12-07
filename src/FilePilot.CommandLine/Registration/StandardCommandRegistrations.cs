@@ -9,18 +9,10 @@ public static class StandardCommandRegistrations
         this CommandRegistry registry,
         FileSystemFactoryRegistry fileSystems)
     {
-        Register(registry, fileSystems);
-        return registry;
-    }
-
-    public static void Register(
-        CommandRegistry registry,
-        FileSystemFactoryRegistry fileSystems)
-    {
         ArgumentNullException.ThrowIfNull(registry);
         ArgumentNullException.ThrowIfNull(fileSystems);
 
-        registry.Register(CreateConnect(fileSystems));
+        return registry.Register(CreateConnect(fileSystems));
     }
 
     private static CommandRegistration CreateConnect(FileSystemFactoryRegistry fileSystems)

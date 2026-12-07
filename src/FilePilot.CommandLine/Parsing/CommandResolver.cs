@@ -58,21 +58,18 @@ public sealed class CommandResolver
     {
         var nameParts = registration.NameParts;
         var count = Math.Min(nameParts.Count, tokens.Count);
-        var matchedCount = 0;
 
         for (var i = 0; i < count; i++)
         {
             var token = tokens[i];
 
-            if (token.IsQuoted)
-                break;
-
-            if (!string.Equals(nameParts[i], token.Value, StringComparison.Ordinal))
-                break;
-
-            matchedCount++;
+            if (token.IsQuoted ||
+                !string.Equals(nameParts[i], token.Value, StringComparison.Ordinal))
+            {
+                return i;
+            }
         }
 
-        return matchedCount;
+        return count;
     }
 }
