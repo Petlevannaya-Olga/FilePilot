@@ -30,8 +30,7 @@ internal sealed class CommandDefinition
         return new CommandDefinition(_nameParts, [.. _arguments, argument]);
     }
 
-    internal CommandRegistration CreateRegistration(
-        Func<CommandArguments, IFileSystemCommand> factory)
+    internal CommandRegistration CreateRegistration(Func<CommandArguments, IFileSystemCommand> factory)
     {
         return new CommandRegistration(_nameParts, _arguments, factory);
     }
@@ -60,6 +59,8 @@ internal sealed class CommandDefinition
         }
     }
 
+    // Проверяет, что аргумент с таким именем ещё не добавлен. Если аргумент является флагом,
+    // дополнительно проверяется уникальность имени флага.
     private void ValidateArgument(IArgument argument)
     {
         foreach (var existing in _arguments)

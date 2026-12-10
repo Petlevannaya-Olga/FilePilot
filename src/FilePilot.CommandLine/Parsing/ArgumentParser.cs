@@ -131,7 +131,6 @@ public sealed class ArgumentParser
 
     private CommandArguments CreateArguments()
     {
-        // Передаём словарь результату. После CreateArguments парсер больше не используется.
         return new CommandArguments(_values);
     }
 

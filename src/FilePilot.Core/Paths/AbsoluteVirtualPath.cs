@@ -23,7 +23,7 @@ public sealed record AbsoluteVirtualPath
     {
         if (value is null or "" ||
             value[0] != '/' ||
-            value.Contains('\0'))
+            value.Contains('\0', StringComparison.Ordinal))
         {
             throw new InvalidVirtualPathException($"Ожидается абсолютный виртуальный путь: '{value}'.");
         }
@@ -46,21 +46,32 @@ public sealed record AbsoluteVirtualPath
 
     private static bool HasNormalizedSegments(string value)
     {
-        if (value == "/")
+        // Корневой путь "/" уже является нормализованным.
+        if (string.Equals(value, "/", StringComparison.Ordinal))
             return true;
 
+        // Пропускаем начальный символ '/'.
+        // AsSpan позволяет работать с частью строки без создания новой строки.
         var path = value.AsSpan(1);
 
+        // Разбиваем путь на сегменты по символу '/'.
+        // Split возвращает диапазоны (Range), определяющие границы сегментов.
         foreach (var range in path.Split('/'))
         {
+            // Получаем очередной сегмент пути без создания новой строки.
             var segment = path[range];
 
+            // В нормализованном пути не допускаются:
+            // ""   — пустой сегмент (двойной или завершающий '/');
+            // "."  — ссылка на текущий каталог;
+            // ".." — ссылка на родительский каталог.
             if (segment is "" or "." or "..")
             {
                 return false;
             }
         }
 
+        // Все сегменты прошли проверку.
         return true;
     }
 

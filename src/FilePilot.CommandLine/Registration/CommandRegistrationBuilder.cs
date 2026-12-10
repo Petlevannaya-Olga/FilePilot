@@ -3,12 +3,13 @@ using FilePilot.Core.Commands;
 
 namespace FilePilot.CommandLine.Registration;
 
+// При добавлении каждого аргумента мы создаём новый объект билдера, тип которого отражает количество и
+// типы уже зарегистрированных аргументов.
 public sealed class CommandRegistrationBuilder
 {
     private readonly CommandDefinition _definition;
 
-    private CommandRegistrationBuilder(
-        CommandDefinition definition)
+    private CommandRegistrationBuilder(CommandDefinition definition)
     {
         _definition = definition;
     }
@@ -46,8 +47,7 @@ public sealed class CommandRegistrationBuilder
         string? name = null)
         => Append(new FlagArgument<T1>(name ?? flag, flag, converter, defaultValue));
 
-    public CommandRegistration Build(
-        Func<IFileSystemCommand> creator)
+    public CommandRegistration Build(Func<IFileSystemCommand> creator)
     {
         ArgumentNullException.ThrowIfNull(creator);
 
@@ -103,8 +103,7 @@ public sealed class CommandRegistrationBuilder<T1>
         string? name = null)
         => Append(new FlagArgument<T2>(name ?? flag, flag, converter, defaultValue));
 
-    public CommandRegistration Build(
-        Func<T1, IFileSystemCommand> creator)
+    public CommandRegistration Build(Func<T1, IFileSystemCommand> creator)
     {
         ArgumentNullException.ThrowIfNull(creator);
 

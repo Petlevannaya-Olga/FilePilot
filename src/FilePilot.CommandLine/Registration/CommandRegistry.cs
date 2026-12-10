@@ -16,6 +16,7 @@ public sealed class CommandRegistry
         {
             var existingName = existing.Name;
 
+            // Гарантирует, что имя одной зарегистрированной команды не является начальной частью имени другой.
             if (string.Equals(existingName, name, StringComparison.Ordinal) ||
                 IsCommandPrefix(existingName, name) ||
                 IsCommandPrefix(name, existingName))
@@ -29,6 +30,7 @@ public sealed class CommandRegistry
         return this;
     }
 
+    // Проверить, не является ли одна команда началом другой, с учётом пробела между словами.
     private static bool IsCommandPrefix(string prefix, string name)
     {
         return name.Length > prefix.Length &&
