@@ -76,9 +76,8 @@ public static class CommandRegistrationBuilderExtensions
         ArgumentNullException.ThrowIfNull(builder);
         ArgumentNullException.ThrowIfNull(creator);
 
-        return builder.CreateRegistration(
-            read =>
-                args => creator(read(args)));
+        return builder.CreateRegistration(read =>
+            args => creator(read(args)));
     }
 
     public static CommandRegistration Build<T1, T2>(
@@ -89,45 +88,27 @@ public static class CommandRegistrationBuilderExtensions
         ArgumentNullException.ThrowIfNull(builder);
         ArgumentNullException.ThrowIfNull(creator);
 
-        return builder.CreateRegistration(
-            readSecond =>
-                readFirst =>
-                    args => creator(
-                        readFirst(args),
-                        readSecond(args)));
-
-/*
         return builder.CreateRegistration(readSecond =>
-        {
-            return readFirst =>
-            {
-                return args =>
-                {
-                    var first = readFirst(args);
-                    var second = readSecond(args);
-
-                    return creator(first, second);
-                };
-            };
-        });
-*/
+            readFirst =>
+                args => creator(
+                    readFirst(args),
+                    readSecond(args)));
     }
 
     public static CommandRegistration Build<T1, T2, T3>(
-        this CommandRegistrationBuilder<ArgumentBinder<T3, ArgumentBinder<T2, ArgumentBinder<T1,
-            Func<CommandArguments, IFileSystemCommand>>>>> builder,
+        this CommandRegistrationBuilder<ArgumentBinder<T3,
+            ArgumentBinder<T2, ArgumentBinder<T1, Func<CommandArguments, IFileSystemCommand>>>>> builder,
         Func<T1, T2, T3, IFileSystemCommand> creator)
     {
         ArgumentNullException.ThrowIfNull(builder);
         ArgumentNullException.ThrowIfNull(creator);
 
-        return builder.CreateRegistration(
-            readThird =>
-                readSecond =>
-                    readFirst =>
-                        args => creator(
-                            readFirst(args),
-                            readSecond(args),
-                            readThird(args)));
+        return builder.CreateRegistration(readThird =>
+            readSecond =>
+                readFirst =>
+                    args => creator(
+                        readFirst(args),
+                        readSecond(args),
+                        readThird(args)));
     }
 }
