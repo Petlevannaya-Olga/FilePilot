@@ -12,6 +12,7 @@ public sealed class ConsoleApplication
     private readonly ColoredConsoleWriter _output;
     private readonly ColoredConsoleWriter _error;
     private readonly bool _showInteractiveUi;
+    private readonly ConsoleTheme _theme;
 
     public ConsoleApplication(
         CommandParser parser,
@@ -19,17 +20,30 @@ public sealed class ConsoleApplication
         TextWriter output,
         TextWriter error,
         ConsoleApplicationOptions options)
+        : this(parser, input, output, error, options, ConsoleTheme.Default)
+    {
+    }
+
+    public ConsoleApplication(
+        CommandParser parser,
+        TextReader input,
+        TextWriter output,
+        TextWriter error,
+        ConsoleApplicationOptions options,
+        ConsoleTheme theme)
     {
         ArgumentNullException.ThrowIfNull(parser);
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(error);
+        ArgumentNullException.ThrowIfNull(theme);
 
         _parser = parser;
         _input = input;
         _output = new ColoredConsoleWriter(output, options.UseOutputColors);
         _error = new ColoredConsoleWriter(error, options.UseErrorColors);
         _showInteractiveUi = options.ShowInteractiveUi;
+        _theme = theme;
     }
 
     public void Run()
@@ -57,23 +71,23 @@ public sealed class ConsoleApplication
     private void WriteWelcome()
     {
         _output
-            .WriteLine("========================================", ConsoleTheme.Title)
-            .WriteLine(" FILE PILOT | File System Manager", ConsoleTheme.Title)
-            .WriteLine("========================================", ConsoleTheme.Title)
-            .WriteLine("Введите команду для начала работы.", ConsoleTheme.Information)
-            .WriteLine(string.Empty, ConsoleTheme.Information);
+            .WriteLine("========================================", _theme.Title)
+            .WriteLine(" FILE PILOT | File System Manager", _theme.Title)
+            .WriteLine("========================================", _theme.Title)
+            .WriteLine("Введите команду для начала работы.", _theme.Information)
+            .WriteLine(string.Empty, _theme.Information);
     }
 
     private void WritePrompt(FileSystemSession session)
     {
         if (!session.IsConnected)
         {
-            _output.Write("disconnected> ", ConsoleTheme.Disconnected);
+            _output.Write("disconnected> ", _theme.Disconnected);
         }
         else
         {
             var path = session.GetRequiredConnection().CurrentPath.Value;
-            _output.Write($"{DisplayTextEscaper.Escape(path)}> ", ConsoleTheme.Connected);
+            _output.Write($"{DisplayTextEscaper.Escape(path)}> ", _theme.Connected);
         }
     }
 
@@ -86,7 +100,7 @@ public sealed class ConsoleApplication
         }
         catch (FilePilotException ex)
         {
-            _error.WriteLine($"Ошибка: {DisplayTextEscaper.Escape(ex.Message)}", ConsoleTheme.Error);
+            _error.WriteLine($"Ошибка: {DisplayTextEscaper.Escape(ex.Message)}", _theme.Error);
         }
     }
 }

@@ -2,15 +2,18 @@ using Spectre.Console;
 
 namespace FilePilot.ConsoleApp.Presentation;
 
-internal static class ConsoleTheme
+public sealed record ConsoleTheme
 {
-    public static Style Title { get; } = new(Color.CornflowerBlue, decoration: Decoration.Bold);
+    public Style Title { get; init; } = new(Color.CornflowerBlue, decoration: Decoration.Bold);
 
-    public static Style Disconnected { get; } = new(Color.Yellow);
-    public static Style Connected { get; } = new(Color.Green);
-    public static Style Error { get; } = new(Color.Red);
-    public static Style Information { get; } = new(Color.Grey);
+    public Style Disconnected { get; init; } = new(Color.Yellow);
+    public Style Connected { get; init; } = new(Color.Green);
+    public Style Error { get; init; } = new(Color.Red);
+    public Style Information { get; init; } = new(Color.Grey);
 
-    public static Style Directory { get; } = new(Color.CornflowerBlue);
-    public static Style Link { get; } = new(Color.MediumPurple);
+    public Style Directory { get; init; } = new(Color.CornflowerBlue);
+    public Style Link { get; init; } = new(Color.MediumPurple);
+    public Color Border { get; init; } = Color.CornflowerBlue;
+
+    public static ConsoleTheme Default { get; } = new();
 }

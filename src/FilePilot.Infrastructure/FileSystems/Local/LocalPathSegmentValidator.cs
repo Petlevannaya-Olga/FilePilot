@@ -4,16 +4,16 @@ namespace FilePilot.Infrastructure.FileSystems.Local;
 
 internal static class LocalPathSegmentValidator
 {
-    private static readonly char[] InvalidNameChars = Path.GetInvalidFileNameChars();
+    private static readonly char[] _invalidNameChars = Path.GetInvalidFileNameChars();
 
-    private static readonly HashSet<string> ReservedWindowsNames = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly HashSet<string> _reservedWindowsNames = new(StringComparer.OrdinalIgnoreCase)
     {
         "CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"
     };
 
     public static void Validate(string segment)
     {
-        if (segment.IndexOfAny(InvalidNameChars) >= 0)
+        if (segment.IndexOfAny(_invalidNameChars) >= 0)
         {
             throw new InvalidFileSystemPathException(
                 $"Недопустимое имя для локальной ФС: '{segment}'.");
@@ -45,7 +45,7 @@ internal static class LocalPathSegmentValidator
         var dot = segment.IndexOf('.');
         var device = (dot < 0 ? segment : segment[..dot]).TrimEnd(' ');
 
-        return ReservedWindowsNames.Contains(device) || IsWindowsPortName(device);
+        return _reservedWindowsNames.Contains(device) || IsWindowsPortName(device);
     }
 
     private static bool IsWindowsPortName(string device) =>
