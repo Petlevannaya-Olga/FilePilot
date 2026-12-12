@@ -1,4 +1,4 @@
-using FilePilot.CommandLine.Pipelines;
+﻿using FilePilot.CommandLine.Pipelines;
 using FilePilot.CommandLine.Registration;
 using FilePilot.CommandLine.Tokenization;
 using FilePilot.Core.Commands;
@@ -14,14 +14,15 @@ public sealed class CommandParser
         _pipeline = pipeline;
     }
 
-    public static CommandParser From(CommandRegistry registry) => Create(new CommandResolver(registry));
+    public static CommandParser From(CommandRegistry registry) =>
+        Create(new CommandResolver(registry));
 
     public static CommandParser Create(CommandResolver resolver)
     {
         ArgumentNullException.ThrowIfNull(resolver);
 
         var pipeline = Pipeline<string>
-            .From(Tokenizer.Tokenize) //input => Tokenizer.Tokenize(input)
+            .From(Tokenizer.Tokenize)
             .Then(tokens => ResolveCommand(resolver, tokens))
             .Then(BuildCommand);
 

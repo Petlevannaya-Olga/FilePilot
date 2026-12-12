@@ -11,8 +11,4 @@ public sealed class MissingArgumentException : CommandParsingException
         : base(message, innerException)
     {
     }
-
-    private MissingArgumentException()
-    {
-    }
 }

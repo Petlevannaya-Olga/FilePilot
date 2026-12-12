@@ -11,8 +11,4 @@ public sealed class DuplicateFlagException : CommandParsingException
         : base(message, innerException)
     {
     }
-
-    private DuplicateFlagException()
-    {
-    }
 }

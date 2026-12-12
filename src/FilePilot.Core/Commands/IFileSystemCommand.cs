@@ -1,4 +1,4 @@
-using FilePilot.Core.Connections;
+﻿using FilePilot.Core.Connections;
 
 namespace FilePilot.Core.Commands;
 

@@ -1,5 +1,4 @@
-using FilePilot.Core.Abstractions;
-using FilePilot.Core.Paths;
+﻿using FilePilot.Core.Abstractions;
 
 namespace FilePilot.Core.Connections;
 
@@ -14,8 +13,6 @@ public sealed class FileSystemConnection
 
     public string Mode { get; }
 
-    public AbsoluteVirtualPath CurrentPath { get; private set; } = AbsoluteVirtualPath.Root;
-
     internal FileSystemConnection(
         IFileSystemResource fileSystem,
         string address,
@@ -29,42 +26,5 @@ public sealed class FileSystemConnection
     internal void DisposeResource()
     {
         _resource.Dispose();
-    }
-
-    public AbsoluteVirtualPath Resolve(VirtualPath path)
-    {
-        var resolution = VirtualPathResolver.Resolve(path, CurrentPath);
-
-        EnsureRequiredDirectoriesExist(resolution);
-
-        return resolution.Target;
-    }
-
-    public void Navigate(VirtualPath path)
-    {
-        var resolution = VirtualPathResolver.Resolve(path, CurrentPath);
-
-        EnsureRequiredDirectoriesExist(resolution);
-        EnsureTargetDirectoryExists(resolution);
-
-        CurrentPath = resolution.Target;
-    }
-
-    private void EnsureRequiredDirectoriesExist(PathResolution resolution)
-    {
-        foreach (var directory in resolution.RequiredDirectories)
-        {
-            FileSystem.EnsureDirectoryExists(directory);
-        }
-    }
-
-    private void EnsureTargetDirectoryExists(PathResolution resolution)
-    {
-        var required = resolution.RequiredDirectories;
-
-        if (required.Count == 0 || required[^1] != resolution.Target)
-        {
-            FileSystem.EnsureDirectoryExists(resolution.Target);
-        }
     }
 }

@@ -1,10 +1,11 @@
-using FilePilot.Core.Commands.Connection;
+﻿using FilePilot.Core.Commands.Connection;
 using FilePilot.Core.Connections;
 
 namespace FilePilot.CommandLine.Registration;
 
 public static class StandardCommandRegistrations
 {
+    // Отделили реестр от конфигурации стандартного набора команд
     public static CommandRegistry RegisterStandard(
         this CommandRegistry registry,
         FileSystemFactoryRegistry fileSystems)

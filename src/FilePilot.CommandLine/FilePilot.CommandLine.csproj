@@ -2,4 +2,7 @@
   <ItemGroup>
     <ProjectReference Include="..\FilePilot.Core\FilePilot.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="FilePilot.UnitTests" />
+  </ItemGroup>
 </Project>

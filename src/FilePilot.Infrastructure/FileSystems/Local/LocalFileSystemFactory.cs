@@ -1,4 +1,4 @@
-using FilePilot.Core.Abstractions;
+﻿using FilePilot.Core.Abstractions;
 using FilePilot.Core.Exceptions;
 using FilePilot.Core.Policies.Connections;
 
@@ -21,7 +21,12 @@ public sealed class LocalFileSystemFactory : IFileSystemFactory
 
         foreach (var policy in _addressPolicies)
         {
-            ArgumentNullException.ThrowIfNull(policy);
+            if (policy is null)
+            {
+                throw new ArgumentException(
+                    "Коллекция политик не должна содержать null.",
+                    nameof(addressPolicies));
+            }
         }
     }
 
@@ -33,15 +38,18 @@ public sealed class LocalFileSystemFactory : IFileSystemFactory
         return OpenConnection(address);
     }
 
-    private static IFileSystemResource OpenConnection(string address)
+    private static LocalFileSystem OpenConnection(string address)
     {
         try
         {
             var root = NormalizeAddress(address);
 
-            var guard = LocalPathGuard.CreateValidated(root);
+            if (!Directory.Exists(root))
+            {
+                throw new InvalidConnectionAddressException($"Каталог '{root}' не существует или недоступен.");
+            }
 
-            return new LocalFileSystem(guard);
+            return new LocalFileSystem(root);
         }
         catch (UnauthorizedAccessException ex)
         {
@@ -95,6 +103,8 @@ public sealed class LocalFileSystemFactory : IFileSystemFactory
             throw new InvalidConnectionAddressException("Специальные пути устройств не поддерживаются.");
         }
 
+        // Проверяет, что путь полностью определенный
+        // Полный и не зависит от текущей папки, абсолютный путь
         if (!Path.IsPathFullyQualified(address))
         {
             throw new InvalidConnectionAddressException("Требуется абсолютный физический путь.");

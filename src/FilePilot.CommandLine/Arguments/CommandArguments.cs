@@ -1,6 +1,6 @@
-namespace FilePilot.CommandLine.Arguments;
+﻿namespace FilePilot.CommandLine.Arguments;
 
-public sealed class CommandArguments
+internal sealed class CommandArguments
 {
     private readonly Dictionary<IArgument, IArgumentValue> _values;
 

@@ -1,9 +1,9 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
 
 namespace FilePilot.ConsoleApp.Presentation;
 
-public static class DisplayTextEscaper
+internal static class DisplayTextEscaper
 {
     public static string Escape(string value)
     {

@@ -1,4 +1,4 @@
-namespace FilePilot.CommandLine.Pipelines;
+﻿namespace FilePilot.CommandLine.Pipelines;
 
 internal static class Pipeline<TInput>
 {

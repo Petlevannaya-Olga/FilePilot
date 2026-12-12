@@ -1,8 +1,7 @@
-using FilePilot.CommandLine.Parsing;
+﻿using FilePilot.CommandLine.Parsing;
 using FilePilot.ConsoleApp.Presentation;
 using FilePilot.Core.Connections;
 using FilePilot.Core.Exceptions;
-using Spectre.Console;
 
 namespace FilePilot.ConsoleApp;
 
@@ -10,27 +9,41 @@ public sealed class ConsoleApplication
 {
     private readonly CommandParser _parser;
     private readonly TextReader _input;
-    private readonly IAnsiConsole _output;
-    private readonly IAnsiConsole _error;
+    private readonly ColoredConsoleWriter _output;
+    private readonly ColoredConsoleWriter _error;
     private readonly bool _showInteractiveUi;
+    private readonly ConsoleTheme _theme;
 
     public ConsoleApplication(
         CommandParser parser,
         TextReader input,
-        IAnsiConsole output,
-        IAnsiConsole error,
-        bool showInteractiveUi)
+        TextWriter output,
+        TextWriter error,
+        ConsoleApplicationOptions options)
+        : this(parser, input, output, error, options, ConsoleTheme.Default)
+    {
+    }
+
+    public ConsoleApplication(
+        CommandParser parser,
+        TextReader input,
+        TextWriter output,
+        TextWriter error,
+        ConsoleApplicationOptions options,
+        ConsoleTheme theme)
     {
         ArgumentNullException.ThrowIfNull(parser);
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(error);
+        ArgumentNullException.ThrowIfNull(theme);
 
         _parser = parser;
         _input = input;
-        _output = output;
-        _error = error;
-        _showInteractiveUi = showInteractiveUi;
+        _output = new ColoredConsoleWriter(output, options.UseOutputColors);
+        _error = new ColoredConsoleWriter(error, options.UseErrorColors);
+        _showInteractiveUi = options.ShowInteractiveUi;
+        _theme = theme;
     }
 
     public void Run()
@@ -57,27 +70,24 @@ public sealed class ConsoleApplication
 
     private void WriteWelcome()
     {
-        var panel = new Panel(new Rows(
-            new Text("FILE PILOT", ConsoleTheme.Title),
-            new Text("File System Manager", ConsoleTheme.Information),
-            new Text("Введите команду для начала работы.")))
-            .RoundedBorder()
-            .BorderColor(Color.CornflowerBlue);
-
-        _output.Write(panel);
-        _output.WriteLine();
+        _output
+            .WriteLine("========================================", _theme.Title)
+            .WriteLine(" FILE PILOT | File System Manager", _theme.Title)
+            .WriteLine("========================================", _theme.Title)
+            .WriteLine("Введите команду для начала работы.", _theme.Information)
+            .WriteLine(string.Empty, _theme.Information);
     }
 
     private void WritePrompt(FileSystemSession session)
     {
         if (!session.IsConnected)
         {
-            _output.Write(new Text("disconnected> ", ConsoleTheme.Disconnected));
-            return;
+            _output.Write("disconnected> ", _theme.Disconnected);
         }
-
-        var path = session.GetRequiredConnection().CurrentPath.Value;
-        _output.Write(new Text($"{DisplayTextEscaper.Escape(path)}> ", ConsoleTheme.Connected));
+        else
+        {
+            _output.Write("/> ", _theme.Connected);
+        }
     }
 
     private void ExecuteCommand(string line, FileSystemSession session)
@@ -89,13 +99,7 @@ public sealed class ConsoleApplication
         }
         catch (FilePilotException ex)
         {
-            WriteError(ex.Message);
+            _error.WriteLine($"Ошибка: {DisplayTextEscaper.Escape(ex.Message)}", _theme.Error);
         }
-    }
-
-    private void WriteError(string message)
-    {
-        _error.Write(new Text($"Ошибка: {DisplayTextEscaper.Escape(message)}", ConsoleTheme.Error));
-        _error.WriteLine();
     }
 }

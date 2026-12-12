@@ -13,8 +13,4 @@ public sealed class TokenizationException : CommandParsingException
         : base(message, innerException)
     {
     }
-
-    private TokenizationException()
-    {
-    }
 }

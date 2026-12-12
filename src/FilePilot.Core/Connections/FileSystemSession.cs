@@ -1,4 +1,4 @@
-using FilePilot.Core.Abstractions;
+﻿using FilePilot.Core.Abstractions;
 using FilePilot.Core.Exceptions;
 
 namespace FilePilot.Core.Connections;
@@ -70,8 +70,7 @@ public sealed class FileSystemSession : IDisposable
         }
     }
 
-    private static FileSystemConnection CreateConnection(
-        IFileSystemFactory factory, string address, string mode)
+    private static FileSystemConnection CreateConnection(IFileSystemFactory factory, string address, string mode)
     {
         var resource = factory.Create(address) ?? throw new InvalidOperationException("Фабрика вернула null.");
 

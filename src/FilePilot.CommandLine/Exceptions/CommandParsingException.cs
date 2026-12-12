@@ -15,8 +15,4 @@ public abstract class CommandParsingException : FilePilotException
         : base(message, innerException)
     {
     }
-
-    protected CommandParsingException()
-    {
-    }
 }

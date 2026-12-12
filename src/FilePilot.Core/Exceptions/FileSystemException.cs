@@ -1,4 +1,4 @@
-namespace FilePilot.Core.Exceptions;
+﻿namespace FilePilot.Core.Exceptions;
 
 public abstract class FileSystemException : FilePilotException
 {
@@ -11,10 +11,6 @@ public abstract class FileSystemException : FilePilotException
         string message,
         Exception? innerException)
         : base(message, innerException)
-    {
-    }
-
-    protected FileSystemException()
     {
     }
 }

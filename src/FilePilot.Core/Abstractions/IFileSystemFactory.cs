@@ -1,4 +1,4 @@
-namespace FilePilot.Core.Abstractions;
+﻿namespace FilePilot.Core.Abstractions;
 
 public interface IFileSystemFactory
 {

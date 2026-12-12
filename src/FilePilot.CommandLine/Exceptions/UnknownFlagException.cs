@@ -11,8 +11,4 @@ public sealed class UnknownFlagException : CommandParsingException
         : base(message, innerException)
     {
     }
-
-    private UnknownFlagException()
-    {
-    }
 }

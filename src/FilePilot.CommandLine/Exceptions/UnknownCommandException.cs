@@ -11,8 +11,4 @@ public sealed class UnknownCommandException : CommandParsingException
         : base(message, innerException)
     {
     }
-
-    private UnknownCommandException()
-    {
-    }
 }

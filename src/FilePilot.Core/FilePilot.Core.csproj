@@ -1,5 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <Folder Include="Exceptions\" />
+    <Folder Include="Policies\Connections\" />
   </ItemGroup>
 </Project>

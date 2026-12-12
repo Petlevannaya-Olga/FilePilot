@@ -1,20 +1,8 @@
 namespace FilePilot.Core.Exceptions;
 
-public abstract class FilePilotException : Exception
+public abstract class FilePilotException(
+    string message,
+    Exception? innerException = null)
+    : Exception(message, innerException)
 {
-    protected FilePilotException(string message)
-        : base(message)
-    {
-    }
-
-    protected FilePilotException(
-        string message,
-        Exception? innerException)
-        : base(message, innerException)
-    {
-    }
-
-    protected FilePilotException()
-    {
-    }
 }

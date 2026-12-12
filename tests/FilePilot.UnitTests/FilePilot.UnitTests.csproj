@@ -7,6 +7,7 @@
     <ItemGroup>
         <PackageReference Include="coverlet.collector" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" />
+        <PackageReference Include="Moq" />
         <PackageReference Include="xunit" />
         <PackageReference Include="xunit.runner.visualstudio" />
     </ItemGroup>
@@ -16,8 +17,8 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\..\src\FilePilot.CommandLine\FilePilot.CommandLine.csproj" />
       <ProjectReference Include="..\..\src\FilePilot.Core\FilePilot.Core.csproj" />
+      <ProjectReference Include="..\..\src\FilePilot.CommandLine\FilePilot.CommandLine.csproj" />
     </ItemGroup>
 
 </Project>

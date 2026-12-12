@@ -1,4 +1,4 @@
-using FilePilot.CommandLine.Exceptions;
+﻿using FilePilot.CommandLine.Exceptions;
 
 namespace FilePilot.CommandLine.Tokenization;
 

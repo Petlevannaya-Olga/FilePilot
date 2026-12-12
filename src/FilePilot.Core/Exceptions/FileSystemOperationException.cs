@@ -1,12 +1,6 @@
-namespace FilePilot.Core.Exceptions;
+﻿namespace FilePilot.Core.Exceptions;
 
 public sealed class FileSystemOperationException(
     string message,
-    Exception? innerException)
-    : FileSystemException(message, innerException)
-{
-    public FileSystemOperationException(string message)
-        : this(message, null)
-    {
-    }
-}
+    Exception? innerException = null)
+    : FileSystemException(message, innerException);

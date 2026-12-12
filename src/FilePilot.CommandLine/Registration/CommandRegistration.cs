@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using FilePilot.CommandLine.Arguments;
 using FilePilot.Core.Commands;
 
@@ -6,7 +6,7 @@ namespace FilePilot.CommandLine.Registration;
 
 public sealed class CommandRegistration
 {
-    private readonly Func<CommandArguments, IFileSystemCommand> _factory;
+    private readonly Func<CommandArguments, IFileSystemCommand> _createCommand;
 
     public string Name { get; }
     public IReadOnlyList<string> NameParts { get; }
@@ -16,9 +16,9 @@ public sealed class CommandRegistration
     internal CommandRegistration(
         string[] nameParts,
         IReadOnlyList<IArgument> arguments,
-        Func<CommandArguments, IFileSystemCommand> factory)
+        Func<CommandArguments, IFileSystemCommand> createCommand)
     {
-        ArgumentNullException.ThrowIfNull(factory);
+        ArgumentNullException.ThrowIfNull(createCommand);
 
         NameParts = Array.AsReadOnly(nameParts);
         Name = string.Join(' ', NameParts);
@@ -36,13 +36,13 @@ public sealed class CommandRegistration
 
         Positionals = positionals.AsReadOnly();
         Flags = new ReadOnlyDictionary<string, IFlagArgument>(flags);
-        _factory = factory;
+        _createCommand = createCommand;
     }
 
     internal IFileSystemCommand Create(CommandArguments arguments)
     {
         ArgumentNullException.ThrowIfNull(arguments);
 
-        return _factory(arguments) ?? throw new InvalidOperationException($"Фабрика '{Name}' вернула null.");
+        return _createCommand(arguments) ?? throw new InvalidOperationException($"Фабрика '{Name}' вернула null.");
     }
 }

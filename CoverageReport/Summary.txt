@@ -1,0 +1,80 @@
+Summary
+  Generated on: 12.12.2026 - 16:53:21
+  Coverage date: 12.12.2026 - 16:53:16 - 12.12.2026 - 16:53:17
+  Parser: MultiReport (2x Cobertura)
+  Assemblies: 4
+  Classes: 52
+  Files: 49
+  Line coverage: 98.4%
+  Covered lines: 949
+  Uncovered lines: 15
+  Coverable lines: 964
+  Total lines: 1938
+  Branch coverage: 99% (220 of 222)
+  Covered branches: 220
+  Total branches: 222
+  Method coverage: 99.3% (154 of 155)
+  Full method coverage: 97.4% (151 of 155)
+  Covered methods: 154
+  Fully covered methods: 151
+  Total methods: 155
+
+FilePilot.CommandLine                                                               100%
+  FilePilot.CommandLine.Arguments.Argument<T>                                       100%
+  FilePilot.CommandLine.Arguments.ArgumentValue<T>                                  100%
+  FilePilot.CommandLine.Arguments.CommandArguments                                  100%
+  FilePilot.CommandLine.Arguments.FlagArgument<T>                                   100%
+  FilePilot.CommandLine.Arguments.PositionalArgument<T>                             100%
+  FilePilot.CommandLine.Exceptions.CommandParsingException                          100%
+  FilePilot.CommandLine.Exceptions.DuplicateFlagException                           100%
+  FilePilot.CommandLine.Exceptions.InvalidArgumentException                         100%
+  FilePilot.CommandLine.Exceptions.MissingArgumentException                         100%
+  FilePilot.CommandLine.Exceptions.TokenizationException                            100%
+  FilePilot.CommandLine.Exceptions.UnexpectedArgumentException                      100%
+  FilePilot.CommandLine.Exceptions.UnknownCommandException                          100%
+  FilePilot.CommandLine.Exceptions.UnknownFlagException                             100%
+  FilePilot.CommandLine.Parsing.ArgumentParser                                      100%
+  FilePilot.CommandLine.Parsing.CommandParser                                       100%
+  FilePilot.CommandLine.Parsing.CommandResolver                                     100%
+  FilePilot.CommandLine.Pipelines.Pipeline<T>                                       100%
+  FilePilot.CommandLine.Pipelines.Pipeline<T1, T2>                                  100%
+  FilePilot.CommandLine.Registration.CommandDefinition                              100%
+  FilePilot.CommandLine.Registration.CommandRegistration                            100%
+  FilePilot.CommandLine.Registration.CommandRegistrationBuilder                     100%
+  FilePilot.CommandLine.Registration.CommandRegistrationBuilder<T>                  100%
+  FilePilot.CommandLine.Registration.CommandRegistrationBuilder<T1, T2>             100%
+  FilePilot.CommandLine.Registration.CommandRegistry                                100%
+  FilePilot.CommandLine.Registration.StandardCommandRegistrations                   100%
+  FilePilot.CommandLine.Tokenization.Tokenizer                                      100%
+
+FilePilot.ConsoleApp                                                               97.6%
+  FilePilot.ConsoleApp.CompositionRoot                                              100%
+  FilePilot.ConsoleApp.ConsoleApplication                                           100%
+  FilePilot.ConsoleApp.ConsoleApplicationBuilder                                    100%
+  FilePilot.ConsoleApp.ConsoleConfigurationBuilder                                  100%
+  FilePilot.ConsoleApp.Presentation.ColoredConsoleWriter                           96.7%
+  FilePilot.ConsoleApp.Presentation.ConsoleTheme                                    100%
+  FilePilot.ConsoleApp.Presentation.DisplayTextEscaper                              100%
+  Program                                                                             0%
+
+FilePilot.Core                                                                      100%
+  FilePilot.Core.Commands.Connection.ConnectFileSystemCommand                       100%
+  FilePilot.Core.Connections.FileSystemConnection                                   100%
+  FilePilot.Core.Connections.FileSystemFactoryRegistry                              100%
+  FilePilot.Core.Connections.FileSystemSession                                      100%
+  FilePilot.Core.Exceptions.AccessDeniedException                                   100%
+  FilePilot.Core.Exceptions.FilePilotException                                      100%
+  FilePilot.Core.Exceptions.FileSystemException                                     100%
+  FilePilot.Core.Exceptions.FileSystemOperationException                            100%
+  FilePilot.Core.Exceptions.InvalidConnectionAddressException                       100%
+  FilePilot.Core.Exceptions.InvalidFileNameException                                100%
+  FilePilot.Core.Exceptions.InvalidVirtualPathException                             100%
+  FilePilot.Core.Exceptions.NotConnectedException                                   100%
+  FilePilot.Core.Exceptions.UnsupportedFileSystemException                          100%
+  FilePilot.Core.Policies.Connections.ForbiddenCharactersConnectionAddressPolicy    100%
+  FilePilot.Core.Policies.Connections.NoWhitespaceConnectionAddressPolicy           100%
+
+FilePilot.Infrastructure                                                           88.4%
+  FilePilot.Infrastructure.FileSystems.Local.LocalFileSystem                        100%
+  FilePilot.Infrastructure.FileSystems.Local.LocalFileSystemBuilder                 100%
+  FilePilot.Infrastructure.FileSystems.Local.LocalFileSystemFactory                85.4%

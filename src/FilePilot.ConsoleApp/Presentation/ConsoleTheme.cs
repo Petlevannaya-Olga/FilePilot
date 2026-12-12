@@ -1,16 +1,16 @@
-using Spectre.Console;
+﻿namespace FilePilot.ConsoleApp.Presentation;
 
-namespace FilePilot.ConsoleApp.Presentation;
-
-internal static class ConsoleTheme
+public sealed record ConsoleTheme
 {
-    public static Style Title { get; } = new(Color.CornflowerBlue, decoration: Decoration.Bold);
+    public ConsoleColor Title { get; init; } = ConsoleColor.Cyan;
 
-    public static Style Disconnected { get; } = new(Color.Yellow);
-    public static Style Connected { get; } = new(Color.Green);
-    public static Style Error { get; } = new(Color.Red);
-    public static Style Information { get; } = new(Color.Grey);
+    public ConsoleColor Disconnected { get; init; } = ConsoleColor.Yellow;
 
-    public static Style Directory { get; } = new(Color.CornflowerBlue);
-    public static Style Link { get; } = new(Color.MediumPurple);
+    public ConsoleColor Connected { get; init; } = ConsoleColor.Green;
+
+    public ConsoleColor Error { get; init; } = ConsoleColor.Red;
+
+    public ConsoleColor Information { get; init; } = ConsoleColor.Gray;
+
+    public static ConsoleTheme Default { get; } = new();
 }

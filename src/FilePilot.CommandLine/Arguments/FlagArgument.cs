@@ -1,6 +1,6 @@
-namespace FilePilot.CommandLine.Arguments;
+﻿namespace FilePilot.CommandLine.Arguments;
 
-public sealed class FlagArgument<T> : Argument<T>, IFlagArgument
+internal sealed class FlagArgument<T> : Argument<T>, IFlagArgument
 {
     public string FlagName { get; }
     public IArgumentValue? DefaultValue { get; }

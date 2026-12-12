@@ -1,12 +1,11 @@
-using FilePilot.Core.Abstractions;
+﻿using FilePilot.Core.Abstractions;
 using FilePilot.Core.Exceptions;
 
 namespace FilePilot.Core.Connections;
 
 public sealed class FileSystemFactoryRegistry
 {
-    private readonly Dictionary<string, IFileSystemFactory> _factories =
-        new(StringComparer.Ordinal);
+    private readonly Dictionary<string, IFileSystemFactory> _factories = new(StringComparer.Ordinal);
 
     public FileSystemFactoryRegistry Register(string mode, IFileSystemFactory factory)
     {

@@ -1,9 +1,9 @@
-using FilePilot.CommandLine.Exceptions;
+﻿using FilePilot.CommandLine.Exceptions;
 using FilePilot.Core.Exceptions;
 
 namespace FilePilot.CommandLine.Arguments;
 
-public abstract class Argument<T> : IArgument
+internal abstract class Argument<T> : IArgument
 {
     private readonly Func<string, T> _converter;
 
