@@ -13,7 +13,9 @@ public static class StandardCommandRegistrations
         ArgumentNullException.ThrowIfNull(registry);
         ArgumentNullException.ThrowIfNull(fileSystems);
 
-        return registry.Register(CreateConnect(fileSystems));
+        return registry
+            .Register(CreateConnect(fileSystems))
+            .Register(CreateDisconnect());
     }
 
     private static CommandRegistration CreateConnect(FileSystemFactoryRegistry fileSystems)
@@ -23,5 +25,12 @@ public static class StandardCommandRegistrations
             .Required("Address")
             .OptionalFlag("-m", "local", name: "Mode")
             .Build((address, mode) => new ConnectFileSystemCommand(address, mode, fileSystems));
+    }
+
+    private static CommandRegistration CreateDisconnect()
+    {
+        return CommandRegistrationBuilder
+            .For("disconnect")
+            .Build(() => new DisconnectFileSystemCommand());
     }
 }

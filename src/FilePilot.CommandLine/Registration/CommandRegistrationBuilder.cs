@@ -19,6 +19,13 @@ public sealed class CommandRegistrationBuilder
         return new CommandRegistrationBuilder(new CommandDefinition(name));
     }
 
+    public CommandRegistration Build(Func<IFileSystemCommand> creator)
+    {
+        ArgumentNullException.ThrowIfNull(creator);
+
+        return _definition.CreateRegistration(_ => creator());
+    }
+
     public CommandRegistrationBuilder<string> Required(string name)
         => Required(name, static value => value);
 
